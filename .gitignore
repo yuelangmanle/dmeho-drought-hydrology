@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.ipynb_checkpoints/
+
+# Large climate datasets & model raw outputs (track scripts/metadata, not raw GB files)
+data/raw/
+data/interim/
+*.nc
+*.nc4
+*.grib
+*.grib2
+*.tif
+*.tiff
+*.hdf
+*.h5
+*.zarr/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
