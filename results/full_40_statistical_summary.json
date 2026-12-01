@@ -1,0 +1,199 @@
+{
+  "all_catchments": {
+    "n": 40,
+    "kge_soil": {
+      "median": 0.7887,
+      "mean": 0.7268
+    },
+    "wilcoxon_dmeho_gt_kge_soil": {
+      "stat": 536.5,
+      "p": 0.04453137950603176,
+      "win_rate_pct": 60.0
+    },
+    "kge_jarvis": {
+      "median": 0.7878,
+      "mean": 0.7242
+    },
+    "wilcoxon_dmeho_gt_kge_jarvis": {
+      "stat": 563.5,
+      "p": 0.019541638175716546,
+      "win_rate_pct": 62.5
+    },
+    "kge_ml": {
+      "median": 0.7335,
+      "mean": 0.662
+    },
+    "wilcoxon_dmeho_gt_kge_ml": {
+      "stat": 641.0,
+      "p": 0.0009514763780428749,
+      "win_rate_pct": 77.5
+    },
+    "kge_unconstrained": {
+      "median": 0.7863,
+      "mean": 0.7451
+    },
+    "wilcoxon_dmeho_gt_kge_unconstrained": {
+      "stat": 433.0,
+      "p": 0.378602447011298,
+      "win_rate_pct": 57.5
+    },
+    "kge_dmeho": {
+      "median": 0.7916,
+      "mean": 0.7443
+    },
+    "mono_viol_unc_mean_pct": 54.58,
+    "mono_viol_dmeho_mean_pct": 0.0,
+    "max_mb_err_dmeho_mm": 1.79e-11,
+    "mean_delta_et_vpd_mm_yr": -4.0,
+    "mean_delta_q_vpd_mm_yr": 3.3
+  },
+  "Humid_AI_lt_0.50": {
+    "n": 13,
+    "kge_soil": {
+      "median": 0.8449,
+      "mean": 0.8406
+    },
+    "wilcoxon_dmeho_gt_kge_soil": {
+      "stat": 30.0,
+      "p": 0.86328125,
+      "win_rate_pct": 38.5
+    },
+    "kge_jarvis": {
+      "median": 0.8452,
+      "mean": 0.8409
+    },
+    "wilcoxon_dmeho_gt_kge_jarvis": {
+      "stat": 13.0,
+      "p": 0.990966796875,
+      "win_rate_pct": 30.8
+    },
+    "kge_ml": {
+      "median": 0.8295,
+      "mean": 0.821
+    },
+    "wilcoxon_dmeho_gt_kge_ml": {
+      "stat": 70.0,
+      "p": 0.047119140625,
+      "win_rate_pct": 84.6
+    },
+    "kge_unconstrained": {
+      "median": 0.8445,
+      "mean": 0.8397
+    },
+    "wilcoxon_dmeho_gt_kge_unconstrained": {
+      "stat": 42.0,
+      "p": 0.6065673828125,
+      "win_rate_pct": 53.8
+    },
+    "kge_dmeho": {
+      "median": 0.8436,
+      "mean": 0.8395
+    },
+    "mono_viol_unc_mean_pct": 92.31,
+    "mono_viol_dmeho_mean_pct": 0.0,
+    "max_mb_err_dmeho_mm": 1.79e-11,
+    "mean_delta_et_vpd_mm_yr": -5.63,
+    "mean_delta_q_vpd_mm_yr": 5.57
+  },
+  "Transitional_0.50_0.70": {
+    "n": 6,
+    "kge_soil": {
+      "median": 0.8018,
+      "mean": 0.7871
+    },
+    "wilcoxon_dmeho_gt_kge_soil": {
+      "stat": 19.0,
+      "p": 0.046875,
+      "win_rate_pct": 83.3
+    },
+    "kge_jarvis": {
+      "median": 0.7992,
+      "mean": 0.7883
+    },
+    "wilcoxon_dmeho_gt_kge_jarvis": {
+      "stat": 21.0,
+      "p": 0.015625,
+      "win_rate_pct": 100.0
+    },
+    "kge_ml": {
+      "median": 0.7222,
+      "mean": 0.7271
+    },
+    "wilcoxon_dmeho_gt_kge_ml": {
+      "stat": 16.0,
+      "p": 0.15625,
+      "win_rate_pct": 66.7
+    },
+    "kge_unconstrained": {
+      "median": 0.7954,
+      "mean": 0.7804
+    },
+    "wilcoxon_dmeho_gt_kge_unconstrained": {
+      "stat": 21.0,
+      "p": 0.015625,
+      "win_rate_pct": 100.0
+    },
+    "kge_dmeho": {
+      "median": 0.8039,
+      "mean": 0.7943
+    },
+    "mono_viol_unc_mean_pct": 50.0,
+    "mono_viol_dmeho_mean_pct": 0.0,
+    "max_mb_err_dmeho_mm": 7.06e-12,
+    "mean_delta_et_vpd_mm_yr": -2.32,
+    "mean_delta_q_vpd_mm_yr": 2.07
+  },
+  "WaterLimited_AI_ge_0.70": {
+    "n": 21,
+    "kge_soil": {
+      "median": 0.6676,
+      "mean": 0.6392
+    },
+    "wilcoxon_dmeho_gt_kge_soil": {
+      "stat": 164.0,
+      "p": 0.047899723052978516,
+      "win_rate_pct": 66.7
+    },
+    "kge_jarvis": {
+      "median": 0.6781,
+      "mean": 0.6336
+    },
+    "wilcoxon_dmeho_gt_kge_jarvis": {
+      "stat": 173.0,
+      "p": 0.02299642562866211,
+      "win_rate_pct": 71.4
+    },
+    "kge_ml": {
+      "median": 0.6166,
+      "mean": 0.5449
+    },
+    "wilcoxon_dmeho_gt_kge_ml": {
+      "stat": 183.0,
+      "p": 0.008773326873779297,
+      "win_rate_pct": 76.2
+    },
+    "kge_unconstrained": {
+      "median": 0.7262,
+      "mean": 0.6764
+    },
+    "wilcoxon_dmeho_gt_kge_unconstrained": {
+      "stat": 108.0,
+      "p": 0.6073174476623535,
+      "win_rate_pct": 47.6
+    },
+    "kge_dmeho": {
+      "median": 0.7307,
+      "mean": 0.6711
+    },
+    "mono_viol_unc_mean_pct": 32.52,
+    "mono_viol_dmeho_mean_pct": 0.0,
+    "max_mb_err_dmeho_mm": 6.25e-12,
+    "mean_delta_et_vpd_mm_yr": -3.47,
+    "mean_delta_q_vpd_mm_yr": 2.24
+  },
+  "spearman_aridity_vs_delta_kge_soil": {
+    "rho": 0.1569,
+    "p": 0.3335999282148075
+  },
+  "runtime_sec": 1327.0
+}
