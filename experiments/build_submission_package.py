@@ -1,5 +1,5 @@
 """
-ARS-Revised Submission Package Builder (n = 101 CAMELS-GB Catchments) using python-docx.
+ARS Round 3 (v3.0) Submission Package Builder (n = 101 CAMELS-GB Catchments) using python-docx.
 """
 from pathlib import Path
 import csv
@@ -37,7 +37,7 @@ def enable_line_numbers(doc: Document):
         sec._sectPr.append(lnNumType)
 
 
-def add_table_from_rows(doc: Document, headers, rows, font_size=8.5):
+def add_table_from_rows(doc: Document, headers, rows, font_size=7.8):
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
     table.style = "Table Grid"
     for j, h in enumerate(headers):
@@ -85,7 +85,7 @@ def build_manuscript_docx():
                 i += 1
             headers = [c.strip().replace("**", "") for c in tbl_lines[0].strip("|").split("|")]
             rows = [[c.strip().replace("**", "") for c in tl.strip("|").split("|")] for tl in tbl_lines[2:]]
-            add_table_from_rows(doc, headers, rows, font_size=8.2)
+            add_table_from_rows(doc, headers, rows, font_size=7.5)
             continue
         elif line.startswith("$$"):
             p = doc.add_paragraph(line.replace("$$", "").strip())
@@ -101,11 +101,11 @@ def build_manuscript_docx():
     doc.add_page_break()
     doc.add_heading("Figures (300 DPI)", level=1)
     for fn, cap in [
-        ("Fig1_Framework_Flowchart.png", "Figure 1. Methodological architecture, zero-leakage OOD protocol, and coupled Penman-Monteith attribution workflow (n = 101)."),
-        ("Fig2_OOD_KGE_Aridity_Regimes.png", "Figure 2. (a) OOD streamflow KGE across all 101 catchments; (b) OOD catchment water-balance ET MAE vs. (P - Q) by climatic regime."),
-        ("Fig3_Monotonicity_Ablation_Surfaces.png", "Figure 3. Structural monotonicity ablation: UnconstrainedDiff (71.7% OOD violation) vs. DMEHO (0.0% violation across all 101 catchments)."),
+        ("Fig1_Framework_Flowchart.png", "Figure 1. Methodological architecture, OOD drought holdout protocol (n = 101), equal 3-seed baselines, and offline Penman-Monteith VPD sensitivity workflow."),
+        ("Fig2_OOD_KGE_Aridity_Regimes.png", "Figure 2. (a) OOD daily streamflow KGE across all 101 catchments; (b) OOD catchment water-balance ET MAE vs. (P - Q) by climatic aridity regime."),
+        ("Fig3_Monotonicity_Ablation_Surfaces.png", "Figure 3. Structural monotonicity ablation: UnconstrainedDiff (71.7% OOD violation at 1e-9; 61.7% at 1e-3) vs. DMEHO (0.0% violation across all 101 catchments)."),
         ("Fig4_Mechanism_Dominance_Curvature.png", "Figure 4. Analytical VPD Dominance Index D_VPD and second-order compound interaction curvature across 101 catchments."),
-        ("Fig5_Counterfactual_VPD_Attribution.png", "Figure 5. Thermodynamically coupled Penman-Monteith VPD decomposition (demand amplification vs. stomatal closure) and net OOD drought runoff impact."),
+        ("Fig5_Counterfactual_VPD_Attribution.png", "Figure 5. Offline Penman-Monteith VPD sensitivity decomposition (aerodynamic demand amplification vs. effective VPD suppression) and net OOD drought runoff impact."),
     ]:
         p_img = doc.add_paragraph()
         p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -123,13 +123,13 @@ def build_manuscript_docx():
 def build_supplementary_docx():
     doc = Document()
     set_default_style(doc, double_space=False)
-    doc.add_heading("Supplementary Material — Table S1: Complete 101-Catchment Benchmark Results (HY1986–HY2015)", level=1)
-    cols = ["gauge_id", "aridity", "regime", "kge_soil", "kge_gru", "kge_unc", "kge_dmeho",
-            "et_wb_obs_yr", "et_dmeho_yr", "mono_viol_unc_pct", "det_demand_mm_yr", "det_stomatal_mm_yr", "dq_net_mm_yr"]
-    headers = ["Gauge", "AI", "Regime", "Soil", "GRU", "Unc", "DMEHO", "ET_WB", "ET_DM", "UncV%", "dET_dem", "dET_stm", "dQ_net"]
-    with open(ROOT / "results" / "full_101_benchmark_results.csv", "r", encoding="utf-8") as f:
+    doc.add_heading("Supplementary Material — Table S1: Complete 101-Catchment v3.0 Audit Results (HY1986–HY2015, Equal 3-Seed Multi-Start)", level=1)
+    cols = ["gauge_id", "aridity", "regime", "kge_soil", "kge_jarvis", "kge_gru", "kge_unc", "kge_dmeho",
+            "et_wb_obs_yr", "et_jarvis_yr", "et_dmeho_yr", "viol_unc_1e3", "det_d_net", "det_j_net"]
+    headers = ["Gauge", "AI", "Regime", "Soil", "Jarvis", "GRU3", "Unc", "DMEHO", "ET_WB", "ET_Jrv", "ET_DM", "UncV1e-3%", "dET_DM", "dET_Jrv"]
+    with open(ROOT / "results" / "v3_101_comprehensive_results.csv", "r", encoding="utf-8") as f:
         rows = [[row[c] for c in cols] for row in csv.DictReader(f)]
-    add_table_from_rows(doc, headers, rows, font_size=7.0)
+    add_table_from_rows(doc, headers, rows, font_size=6.8)
     out_path = PKG_DIR / "Supplementary_Material_Table_S1.docx"
     doc.save(out_path)
     print(f"Saved {out_path}")
@@ -142,22 +142,31 @@ def build_cover_letter_docx():
     doc.add_paragraph("Prof. Mikhail Semenov & Prof. Nils Chr. Stenseth\nCo-Editors-in-Chief, Climate Research\nInter-Research Science Center")
     doc.add_paragraph("Dear Editors-in-Chief,")
     doc.add_paragraph(
-        "Please consider our original Research Article entitled \"Structurally Monotone Differentiable Eco-Hydraulic Modeling "
-        "Prevents Physical Inversion and Improves Out-of-Distribution Water-Balance Closure\" for publication in Climate Research."
+        "Please consider my original Research Article entitled \"Structural Eco-Hydraulic Monotonicity Prevents Physical "
+        "Inversion in Differentiable Drought Evapotranspiration and Runoff Modeling Across Great Britain\" for publication "
+        "in Climate Research."
     )
     doc.add_paragraph(
         "Evaluating the complete cohort of 101 near-natural UK Benchmark Network catchments from CAMELS-GB (HY1986–HY2015) "
-        "under zero-leakage out-of-distribution warm-dry holdouts and multi-start exact-adjoint calibration, we show that "
-        "unconstrained differentiable hydrological hybrids violate eco-hydraulic monotonicity on 71.7% of unseen drought states, "
-        "degrading out-of-sample water-balance evapotranspiration closure. Structurally enforcing monotonicity via DMEHO eliminates "
-        "physical inversion completely (0.0% violation; < 1.02e-10 mm mass-balance error), significantly reduces OOD water-balance ET MAE "
-        "in water-limited catchments to 23.67 mm/yr (-16.8% vs. soil-only physics, paired Wilcoxon p = 0.027; -20.4% vs. unconstrained "
-        "differentiable hybrid, p = 0.082), and enables thermodynamically coupled Penman–Monteith counterfactuals "
-        "demonstrating that stomatal-hydraulic closure offsets 41.5% (-5.16 mm/yr) of VPD-driven demand amplification (+12.43 mm/yr), "
-        "leaving a net drought runoff decline of -3.40 mm/yr."
+        "under extreme warm-dry out-of-distribution holdouts (mean anomalies +0.29 °C, +16.5% VPD, -18.5% precipitation) "
+        "and equal 3-seed multi-start exact-adjoint calibration, this study demonstrates a critical methodological risk for "
+        "climate-impact hydrology: unconstrained differentiable neural–physics hybrids violate basic eco-hydraulic monotonicity "
+        "on 71.7% of unseen drought states (61.7% at a non-trivial 10^-3 derivative threshold), and 100-fold stronger L2 "
+        "regularization fails to cure this inversion (89.1% / 63.4%) while degrading ET closure. Structurally enforcing "
+        "monotonicity via DMEHO eliminates physical inversion completely (0.0% violation; mass-balance error <= 1.02e-10 mm) "
+        "and halves the positive OOD water-balance ET bias of unconstrained hybrids in water-limited catchments (+13.88 vs. "
+        "+25.06 mm/yr; MAE 23.67 vs. 29.74 mm/yr). Side-by-side offline Penman–Monteith VPD sensitivity decompositions inside "
+        "both DMEHO and classical Jarvis physics confirm that aerodynamic demand amplification dominates over VPD-driven ET "
+        "suppression across temperate maritime Great Britain (net ET +7.28 to +10.58 mm/yr; net drought runoff -3.40 to -6.50 mm/yr), "
+        "while revealing substantial structural attribution uncertainty (41.5% vs. 10.7% buffering) that motivates flux-tower constraints."
     )
     doc.add_paragraph(
-        "Yours sincerely,\n\nZijie Deng (Corresponding Author)\n"
+        "I confirm that this manuscript is original, has not been published previously, and is not under consideration by any "
+        "other journal. There are no competing financial or non-financial interests, and all generative AI assistance is "
+        "transparently disclosed in accordance with Inter-Research policy."
+    )
+    doc.add_paragraph(
+        "Yours sincerely,\n\nZijie Deng\n"
         "Jiangxi Provincial Key Laboratory of Water Resources Allocation and Efficient Utilization\n"
         "Jiangxi University of Water Resources and Electric Power, Nanchang 330099, China\n"
         "E-mail: 3335196397vip@gmail.com"
@@ -171,4 +180,4 @@ if __name__ == "__main__":
     build_manuscript_docx()
     build_supplementary_docx()
     build_cover_letter_docx()
-    print("ARS-REVISED SUBMISSION PACKAGE BUILT SUCCESSFULLY.")
+    print("V3.0 SUBMISSION PACKAGE BUILT SUCCESSFULLY.")
