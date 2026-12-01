@@ -1,7 +1,7 @@
 """
 CAMELS-GB Benchmark Catchment Screener & Loader (Coxon et al., ESSD 2020).
-Strictly selects near-natural UK Benchmark Network catchments (benchmark_catch == 'Y',
-zero reservoirs, low urban, low snow) spanning the full UK aridity gradient.
+Loads exact UK hydrological-year records (1985-10-01 to 2015-09-30, HY1986-HY2015)
+including temperature and windspeed for thermodynamically coupled Penman-Monteith counterfactuals.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,9 +23,11 @@ class CamelsGBCatchment:
     area_km2: float
     dom_land_cover: str
     dates: np.ndarray
-    years: np.ndarray
+    hydro_years: np.ndarray  # UK hydrological year (Oct 1 - Sep 30), e.g., 1985-10-01 -> HY 1986
     precip: np.ndarray
     pet: np.ndarray
+    temperature: np.ndarray
+    windspeed: np.ndarray
     vpd: np.ndarray
     streamflow: np.ndarray
 
@@ -40,14 +42,10 @@ def _read_attr_csv(path: Path) -> Dict[str, Dict[str, str]]:
 
 def screen_benchmark_catchments(
     camels_data_dir: str,
-    n_stratified: int = 12,
+    n_stratified: int = 500,
     max_snow_frac: float = 0.05,
     max_urban_perc: float = 5.0,
 ) -> List[Dict[str, object]]:
-    """
-    Screen near-natural CAMELS-GB benchmark catchments and select `n_stratified`
-    catchments evenly spaced across the UK climatic aridity gradient.
-    """
     root = Path(camels_data_dir)
     clim = _read_attr_csv(root / "CAMELS_GB_climatic_attributes.csv")
     hum = _read_attr_csv(root / "CAMELS_GB_humaninfluence_attributes.csv")
@@ -89,7 +87,6 @@ def screen_benchmark_catchments(
             "ts_path": str(ts_path),
         })
 
-    # Sort by aridity and pick evenly spaced quantiles across the full climate gradient
     candidates.sort(key=lambda d: d["aridity"])
     if len(candidates) <= n_stratified:
         return candidates
@@ -97,15 +94,23 @@ def screen_benchmark_catchments(
     return [candidates[i] for i in idx]
 
 
-def load_camels_gb_catchment(meta: Dict[str, object]) -> CamelsGBCatchment:
-    dates, p_l, pet_l, t_l, qh_l, q_l = [], [], [], [], [], []
+def load_camels_gb_catchment(meta: Dict[str, object], start_date: str = "1985-10-01") -> CamelsGBCatchment:
+    dates, hy_l, p_l, pet_l, t_l, qh_l, w_l, q_l = [], [], [], [], [], [], [], []
     with open(meta["ts_path"], "r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            dates.append(row["date"])
+            d = row["date"]
+            if d < start_date:
+                continue
+            yr = int(d[:4])
+            mo = int(d[5:7])
+            hy = yr + 1 if mo >= 10 else yr
+            dates.append(d)
+            hy_l.append(hy)
             p_l.append(float(row["precipitation"]))
             pet_l.append(float(row["pet"]))
             t_l.append(float(row["temperature"]))
             qh_l.append(float(row["humidity"]))
+            w_l.append(float(row["windspeed"]))
             qv = row["discharge_spec"]
             q_l.append(float(qv) if qv not in ("", "NaN", "nan") else np.nan)
 
@@ -123,9 +128,11 @@ def load_camels_gb_catchment(meta: Dict[str, object]) -> CamelsGBCatchment:
         area_km2=float(meta["area_km2"]),
         dom_land_cover=str(meta["dom_land_cover"]),
         dates=np.array(dates),
-        years=np.array([int(d[:4]) for d in dates], dtype=int),
+        hydro_years=np.array(hy_l, dtype=int),
         precip=np.maximum(0.0, np.array(p_l, dtype=np.float64)),
         pet=np.maximum(0.0, np.array(pet_l, dtype=np.float64)),
+        temperature=t_arr,
+        windspeed=np.maximum(0.1, np.array(w_l, dtype=np.float64)),
         vpd=vpd_arr,
         streamflow=np.array(q_l, dtype=np.float64),
     )

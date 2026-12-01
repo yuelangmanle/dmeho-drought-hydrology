@@ -1,0 +1,309 @@
+{
+  "all_101": {
+    "n": 101,
+    "soil": {
+      "kge_median": 0.8275,
+      "kge_mean": 0.7873,
+      "nse_median": 0.7905
+    },
+    "wilcoxon_gt_soil": {
+      "p_raw": 0.622823,
+      "win_rate_pct": 45.5
+    },
+    "jarvis": {
+      "kge_median": 0.8277,
+      "kge_mean": 0.7809,
+      "nse_median": 0.7746
+    },
+    "wilcoxon_gt_jarvis": {
+      "p_raw": 0.221609,
+      "win_rate_pct": 53.5
+    },
+    "gru": {
+      "kge_median": 0.8714,
+      "kge_mean": 0.8402,
+      "nse_median": 0.8436
+    },
+    "wilcoxon_gt_gru": {
+      "p_raw": 0.999378,
+      "win_rate_pct": 34.7
+    },
+    "unc": {
+      "kge_median": 0.8365,
+      "kge_mean": 0.7963,
+      "nse_median": 0.7896
+    },
+    "wilcoxon_gt_unc": {
+      "p_raw": 0.879596,
+      "win_rate_pct": 43.6
+    },
+    "dmeho": {
+      "kge_median": 0.8357,
+      "kge_mean": 0.7851,
+      "nse_median": 0.7787
+    },
+    "hivpd_mae": {
+      "soil_mean": 0.2891,
+      "dmeho_mean": 0.2882,
+      "pct_reduction": 0.32,
+      "p_raw": 0.997733,
+      "win_rate_pct": 33.7
+    },
+    "et_wb_validation": {
+      "soil_mae_mm_yr": 39.05,
+      "unc_mae_mm_yr": 39.28,
+      "dmeho_mae_mm_yr": 37.87,
+      "dmeho_r2": 0.5239
+    },
+    "kge_components_dmeho_median": {
+      "r": 0.8926,
+      "alpha": 0.9617,
+      "beta": 1.0375
+    },
+    "mono_viol_unc_pct": 71.72,
+    "mono_viol_dmeho_pct": 0.0,
+    "max_mb_err_mm": 1.02e-10,
+    "coupled_counterfactual_mean_mm_yr": {
+      "demand_amp": 12.43,
+      "stomatal_supp": -5.16,
+      "net_et": 7.28,
+      "net_q": -3.4
+    }
+  },
+  "Humid": {
+    "n": 55,
+    "soil": {
+      "kge_median": 0.8695,
+      "kge_mean": 0.8577,
+      "nse_median": 0.8269
+    },
+    "wilcoxon_gt_soil": {
+      "p_raw": 0.903267,
+      "win_rate_pct": 40.0
+    },
+    "jarvis": {
+      "kge_median": 0.8695,
+      "kge_mean": 0.8574,
+      "nse_median": 0.827
+    },
+    "wilcoxon_gt_jarvis": {
+      "p_raw": 0.496565,
+      "win_rate_pct": 50.9
+    },
+    "gru": {
+      "kge_median": 0.8357,
+      "kge_mean": 0.8354,
+      "nse_median": 0.8365
+    },
+    "wilcoxon_gt_gru": {
+      "p_raw": 0.019646,
+      "win_rate_pct": 54.5
+    },
+    "unc": {
+      "kge_median": 0.8714,
+      "kge_mean": 0.8563,
+      "nse_median": 0.828
+    },
+    "wilcoxon_gt_unc": {
+      "p_raw": 0.913628,
+      "win_rate_pct": 40.0
+    },
+    "dmeho": {
+      "kge_median": 0.8711,
+      "kge_mean": 0.8559,
+      "nse_median": 0.8281
+    },
+    "hivpd_mae": {
+      "soil_mean": 0.3989,
+      "dmeho_mean": 0.4035,
+      "pct_reduction": -1.14,
+      "p_raw": 0.999949,
+      "win_rate_pct": 25.5
+    },
+    "et_wb_validation": {
+      "soil_mae_mm_yr": 45.53,
+      "unc_mae_mm_yr": 45.65,
+      "dmeho_mae_mm_yr": 45.4,
+      "dmeho_r2": 0.4292
+    },
+    "kge_components_dmeho_median": {
+      "r": 0.9113,
+      "alpha": 0.9229,
+      "beta": 1.0108
+    },
+    "mono_viol_unc_pct": 78.18,
+    "mono_viol_dmeho_pct": 0.0,
+    "max_mb_err_mm": 1.02e-10,
+    "coupled_counterfactual_mean_mm_yr": {
+      "demand_amp": 13.43,
+      "stomatal_supp": -7.37,
+      "net_et": 6.06,
+      "net_q": -4.49
+    }
+  },
+  "Transitional": {
+    "n": 25,
+    "soil": {
+      "kge_median": 0.8084,
+      "kge_mean": 0.7793,
+      "nse_median": 0.7355
+    },
+    "wilcoxon_gt_soil": {
+      "p_raw": 0.149806,
+      "win_rate_pct": 60.0
+    },
+    "jarvis": {
+      "kge_median": 0.8327,
+      "kge_mean": 0.7841,
+      "nse_median": 0.7356
+    },
+    "wilcoxon_gt_jarvis": {
+      "p_raw": 0.202098,
+      "win_rate_pct": 56.0
+    },
+    "gru": {
+      "kge_median": 0.9109,
+      "kge_mean": 0.8974,
+      "nse_median": 0.8673
+    },
+    "wilcoxon_gt_gru": {
+      "p_raw": 0.999998,
+      "win_rate_pct": 8.0
+    },
+    "unc": {
+      "kge_median": 0.8242,
+      "kge_mean": 0.7825,
+      "nse_median": 0.7368
+    },
+    "wilcoxon_gt_unc": {
+      "p_raw": 0.026886,
+      "win_rate_pct": 60.0
+    },
+    "dmeho": {
+      "kge_median": 0.8301,
+      "kge_mean": 0.784,
+      "nse_median": 0.7359
+    },
+    "hivpd_mae": {
+      "soil_mean": 0.1758,
+      "dmeho_mean": 0.1732,
+      "pct_reduction": 1.5,
+      "p_raw": 0.749471,
+      "win_rate_pct": 32.0
+    },
+    "et_wb_validation": {
+      "soil_mae_mm_yr": 33.72,
+      "unc_mae_mm_yr": 33.3,
+      "dmeho_mae_mm_yr": 33.22,
+      "dmeho_r2": 0.7463
+    },
+    "kge_components_dmeho_median": {
+      "r": 0.8715,
+      "alpha": 1.0132,
+      "beta": 1.0837
+    },
+    "mono_viol_unc_pct": 75.98,
+    "mono_viol_dmeho_pct": 0.0,
+    "max_mb_err_mm": 4e-11,
+    "coupled_counterfactual_mean_mm_yr": {
+      "demand_amp": 10.37,
+      "stomatal_supp": -2.11,
+      "net_et": 8.26,
+      "net_q": -2.58
+    }
+  },
+  "WaterLimited": {
+    "n": 21,
+    "soil": {
+      "kge_median": 0.673,
+      "kge_mean": 0.6123,
+      "nse_median": 0.6302
+    },
+    "wilcoxon_gt_soil": {
+      "p_raw": 0.580903,
+      "win_rate_pct": 42.9
+    },
+    "jarvis": {
+      "kge_median": 0.657,
+      "kge_mean": 0.5766,
+      "nse_median": 0.6164
+    },
+    "wilcoxon_gt_jarvis": {
+      "p_raw": 0.16883,
+      "win_rate_pct": 57.1
+    },
+    "gru": {
+      "kge_median": 0.8546,
+      "kge_mean": 0.7848,
+      "nse_median": 0.7941
+    },
+    "wilcoxon_gt_gru": {
+      "p_raw": 0.999935,
+      "win_rate_pct": 14.3
+    },
+    "unc": {
+      "kge_median": 0.7245,
+      "kge_mean": 0.6555,
+      "nse_median": 0.6107
+    },
+    "wilcoxon_gt_unc": {
+      "p_raw": 0.972653,
+      "win_rate_pct": 33.3
+    },
+    "dmeho": {
+      "kge_median": 0.6665,
+      "kge_mean": 0.6007,
+      "nse_median": 0.5497
+    },
+    "hivpd_mae": {
+      "soil_mean": 0.1364,
+      "dmeho_mean": 0.1232,
+      "pct_reduction": 9.67,
+      "p_raw": 0.392683,
+      "win_rate_pct": 57.1
+    },
+    "et_wb_validation": {
+      "soil_mae_mm_yr": 28.44,
+      "unc_mae_mm_yr": 29.74,
+      "dmeho_mae_mm_yr": 23.67,
+      "dmeho_r2": 0.6837
+    },
+    "kge_components_dmeho_median": {
+      "r": 0.8524,
+      "alpha": 1.0159,
+      "beta": 1.201
+    },
+    "mono_viol_unc_pct": 49.71,
+    "mono_viol_dmeho_pct": 0.0,
+    "max_mb_err_mm": 1.12e-11,
+    "coupled_counterfactual_mean_mm_yr": {
+      "demand_amp": 12.27,
+      "stomatal_supp": -2.98,
+      "net_et": 9.29,
+      "net_q": -1.53
+    }
+  },
+  "holm_bonferroni_adjusted_pvals": {
+    "humid_dmeho_gt_gru": 0.314331,
+    "trans_dmeho_gt_unc": 0.403289,
+    "trans_dmeho_gt_soil": 1.0,
+    "dry_dmeho_gt_jarvis": 1.0,
+    "trans_dmeho_gt_jarvis": 1.0,
+    "all_dmeho_gt_jarvis": 1.0,
+    "humid_dmeho_gt_jarvis": 1.0,
+    "dry_dmeho_gt_soil": 1.0,
+    "all_dmeho_gt_soil": 1.0,
+    "all_dmeho_gt_unc": 1.0,
+    "humid_dmeho_gt_soil": 1.0,
+    "humid_dmeho_gt_unc": 1.0,
+    "dry_dmeho_gt_unc": 1.0,
+    "all_dmeho_gt_gru": 1.0,
+    "dry_dmeho_gt_gru": 1.0,
+    "trans_dmeho_gt_gru": 1.0
+  },
+  "spearman_aridity_vs_delta_kge_soil": {
+    "rho": -0.0105,
+    "p": 0.9167415447351307
+  },
+  "runtime_sec": 169.5
+}
