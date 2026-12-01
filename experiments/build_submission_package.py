@@ -148,17 +148,18 @@ def build_cover_letter_docx():
     )
     doc.add_paragraph(
         "Evaluating the complete cohort of 101 near-natural UK Benchmark Network catchments from CAMELS-GB (HY1986–HY2015) "
-        "under extreme warm-dry out-of-distribution holdouts (mean anomalies +0.29 °C, +16.5% VPD, -18.5% precipitation) "
+        "under extreme warm-dry out-of-distribution holdouts (mean anomalies +0.29 °C, +16.5% VPD, −18.5% precipitation) "
         "and equal 3-seed multi-start exact-adjoint calibration, this study demonstrates a critical methodological risk for "
         "climate-impact hydrology: unconstrained differentiable neural–physics hybrids violate basic eco-hydraulic monotonicity "
-        "on 71.7% of unseen drought states (61.7% at a non-trivial 10^-3 derivative threshold), and 100-fold stronger L2 "
+        "on 71.7% of unseen drought states (61.7% at a non-trivial 10⁻³ derivative threshold), and 100-fold stronger L2 "
         "regularization fails to cure this inversion (89.1% / 63.4%) while degrading ET closure. Structurally enforcing "
-        "monotonicity via DMEHO eliminates physical inversion completely (0.0% violation; mass-balance error <= 1.02e-10 mm) "
-        "and halves the positive OOD water-balance ET bias of unconstrained hybrids in water-limited catchments (+13.88 vs. "
-        "+25.06 mm/yr; MAE 23.67 vs. 29.74 mm/yr). Side-by-side offline Penman–Monteith VPD sensitivity decompositions inside "
-        "both DMEHO and classical Jarvis physics confirm that aerodynamic demand amplification dominates over VPD-driven ET "
-        "suppression across temperate maritime Great Britain (net ET +7.28 to +10.58 mm/yr; net drought runoff -3.40 to -6.50 mm/yr), "
-        "while revealing substantial structural attribution uncertainty (41.5% vs. 10.7% buffering) that motivates flux-tower constraints."
+        "monotonicity via DMEHO eliminates physical inversion completely (0.0% violation; mass-balance error ≤ 1.02 × 10⁻¹⁰ mm) "
+        "and attains the lowest OOD water-balance ET MAE in water-limited catchments (23.67 vs. 28.44 mm yr⁻¹ for soil-only "
+        "physics and 29.74 mm yr⁻¹ for unconstrained hybrids), while explicitly accounting for storage-depletion and runoff-bias "
+        "interactions. Side-by-side offline Penman–Monteith VPD sensitivity decompositions inside both DMEHO and classical Jarvis "
+        "physics confirm that aerodynamic demand amplification dominates over VPD-driven ET suppression across temperate maritime "
+        "Great Britain (net ET +7.28 to +10.58 mm yr⁻¹; net drought runoff −3.40 to −6.50 mm yr⁻¹), while revealing substantial "
+        "structural attribution uncertainty (41.5% vs. 10.7% buffering) that motivates flux-tower constraints."
     )
     doc.add_paragraph(
         "I confirm that this manuscript is original, has not been published previously, and is not under consideration by any "
