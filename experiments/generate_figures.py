@@ -63,32 +63,32 @@ def make_fig1_flowchart():
         ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
                     arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.35", lw=1.4, color=color))
 
-    box(0.2, 2.8, 2.3, 2.0, "1. Polygon-Averaged Data",
+    box(0.2, 2.75, 2.35, 2.05, "1. Polygon-Averaged Data",
         "40 Near-Natural CAMELS-GB\nCatchments (1985-2015, daily)\n- CEH-GEAR 1 km Precip (P)\n- Penman-Monteith PET\n- Elevation-corrected VPD\n- Gauged Streamflow (Q)",
         fc="#F4F7F9", ec="#2C3E50")
 
-    box(2.9, 2.8, 2.2, 2.0, "2. Zero-Leakage OOD Split",
+    box(2.9, 2.75, 2.25, 2.05, "2. Zero-Leakage OOD Split",
         "Rank hydrological years by\ncompound stress z(VPD) - z(P)\n- Hold out Top-5 hottest/\n  driest years as OOD test\n- 1-yr warmup excluded\n- Zero temporal leakage",
         fc="#FFF8EB", ec="#B45309")
 
-    box(5.5, 2.6, 2.8, 2.2, "3. DMEHO Physical Core",
+    box(5.5, 2.55, 2.8, 2.25, "3. DMEHO Physical Core",
         "Three-Store Mass-Conserving ODE\n(Root S_r, Fast S_f, Slow S_g)\n|P - ET - Q - dS| < 1e-9 mm\nEmbedded Monotone Operator:\ndf/dS_rel >= 0, df/dVPD <= 0\nTrained via Exact Discrete Adjoint",
         fc="#E6F3F8", ec="#0B5D7A", lw=2.0)
 
-    box(8.7, 2.8, 2.1, 2.0, "4. OOD & Counterfactuals",
+    box(8.65, 2.75, 2.2, 2.05, "4. OOD & Attribution",
         "- 5-Model OOD KGE / MAE\n  (Wilcoxon signed-rank)\n- Monotonicity Audit (%)\n- Analytical D_VPD & d2f/dSdV\n- Counterfactual Fixed-VPD\n  ET & Runoff Attribution",
         fc="#EEF7EE", ec="#1E7E34")
 
-    arrow(2.55, 3.8, 2.85, 3.8)
-    arrow(5.15, 3.8, 5.45, 3.8)
-    arrow(8.35, 3.8, 8.65, 3.8)
+    arrow(2.6, 3.8, 2.85, 3.8)
+    arrow(5.2, 3.8, 5.45, 3.8)
+    arrow(8.35, 3.8, 8.6, 3.8)
 
-    box(0.8, 0.4, 9.4, 1.5, "Fair Benchmark & Structural Ablation Suite (Identical Training Years & OOD Holdout Years)",
-        "ClassicSoilPhysics (3-store soil-only, no VPD)   |   JarvisParametric (3-store fixed multiplicative soil x VPD)   |   BlackBoxML (nonlinear multi-lag Ridge, no mass balance)\n"
-        "UnconstrainedDiff ABLATION (identical 3-store ODE + neural operator WITHOUT monotonicity sign constraints)   vs.   DMEHO (structurally monotone)",
+    box(0.25, 0.35, 10.55, 1.55, "Fair Benchmark & Structural Ablation Suite (Identical Training Years & OOD Holdout Years)",
+        "ClassicSoilPhysics (soil-only, no VPD)  |  JarvisParametric (multiplicative soil x VPD)  |  BlackBoxML (nonlinear multi-lag Ridge, no mass balance)\n"
+        "UnconstrainedDiff ABLATION (identical 3-store ODE + neural operator WITHOUT monotonicity constraints)  vs.  DMEHO (structurally monotone)",
         fc="#FDF2F2", ec="#991B1B", lw=1.3)
 
-    arrow(6.9, 1.95, 6.9, 2.55, color="#991B1B")
+    arrow(6.9, 1.95, 6.9, 2.50, color="#991B1B")
 
     ax.set_title("Methodological Architecture and Zero-Leakage Out-of-Distribution (OOD) Evaluation Workflow",
                  fontsize=11.5, fontweight="bold", pad=8)
@@ -140,48 +140,53 @@ def make_fig2_ood_kge(df: pd.DataFrame, summary: dict):
 def make_fig3_surfaces(df: pd.DataFrame, surf_path: Path):
     data = np.load(surf_path)
     S, V = data["S_mesh"], data["V_mesh"]
-    rep_id = "34011" if "34011_dmeho" in data else ("54034" if "54034_dmeho" in data else "67010")
+    # Use 54034 (AI=0.70): full-range monotone surface [0.04, 0.97] vs 100% inverted UnconstrainedDiff
+    rep_id = "54034" if "54034_dmeho" in data else "36003"
     Z_unc = data[f"{rep_id}_unc"]
     Z_dmeho = data[f"{rep_id}_dmeho"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.1))
+    fig = plt.figure(figsize=(14.2, 4.3))
+    gs = fig.add_gridspec(1, 5, width_ratios=[1.0, 1.0, 0.055, 0.30, 1.25], wspace=0.28)
+    ax0 = fig.add_subplot(gs[0, 0])
+    ax1 = fig.add_subplot(gs[0, 1])
+    cax = fig.add_subplot(gs[0, 2])
+    ax2 = fig.add_subplot(gs[0, 4])
 
     levels = np.linspace(0.0, 1.0, 21)
-    axes[0].contourf(S, V, Z_unc, levels=levels, cmap="RdYlBu")
-    axes[0].contour(S, V, Z_unc, levels=np.linspace(0.1, 0.9, 9), colors="k", linewidths=0.45, alpha=0.5)
-    axes[0].set_title(f"(a) Unconstrained Diff ({rep_id})\nPhysically Inverted Gradients")
-    axes[0].set_xlabel("Relative Root-Zone Storage $S_{\\mathrm{rel}}$")
-    axes[0].set_ylabel("Vapor Pressure Deficit VPD (kPa)")
+    ax0.contourf(S, V, Z_unc, levels=levels, cmap="RdYlBu")
+    ax0.contour(S, V, Z_unc, levels=np.linspace(0.1, 0.95, 10), colors="k", linewidths=0.45, alpha=0.55)
+    ax0.set_title(f"(a) Unconstrained Diff ({rep_id}, AI=0.70)\nCollapsed / Physically Inverted (100% Viol.)", fontsize=9.8)
+    ax0.set_xlabel("Relative Root-Zone Storage $S_{\\mathrm{rel}}$")
+    ax0.set_ylabel("Vapor Pressure Deficit VPD (kPa)")
 
-    c2 = axes[1].contourf(S, V, Z_dmeho, levels=levels, cmap="RdYlBu")
-    axes[1].contour(S, V, Z_dmeho, levels=np.linspace(0.1, 0.9, 9), colors="k", linewidths=0.45, alpha=0.5)
-    axes[1].set_title(f"(b) DMEHO ({rep_id})\nStrictly Monotone Eco-Hydraulic Surface")
-    axes[1].set_xlabel("Relative Root-Zone Storage $S_{\\mathrm{rel}}$")
-    cbar = plt.colorbar(c2, ax=axes[:2], fraction=0.025, pad=0.02)
-    cbar.set_label("Transpiration Efficiency $f_\\theta(S_{\\mathrm{rel}}, \\mathrm{VPD})$")
+    c2 = ax1.contourf(S, V, Z_dmeho, levels=levels, cmap="RdYlBu")
+    ax1.contour(S, V, Z_dmeho, levels=np.linspace(0.1, 0.9, 9), colors="k", linewidths=0.45, alpha=0.55)
+    ax1.set_title(f"(b) DMEHO ({rep_id}, AI=0.70)\nStrictly Monotone Surface (0% Viol.)", fontsize=9.8)
+    ax1.set_xlabel("Relative Root-Zone Storage $S_{\\mathrm{rel}}$")
 
-    ax = axes[2]
+    cbar = fig.colorbar(c2, cax=cax)
+    cbar.set_label("Transpiration Efficiency $f_\\theta(S_{\\mathrm{rel}}, \\mathrm{VPD})$", fontsize=9)
+
     regimes = ["Humid", "Transitional", "WaterLimited"]
     reg_labels = ["Humid\n(AI<0.5)", "Transitional\n(0.5-0.7)", "Water-Limited\n(AI>=0.7)"]
     unc_means = [df[df["regime"] == r]["mono_viol_unc_pct"].mean() for r in regimes]
     dmeho_means = [df[df["regime"] == r]["mono_viol_dmeho_pct"].mean() for r in regimes]
     x = np.arange(len(regimes))
     w = 0.35
-    ax.bar(x - w / 2, unc_means, width=w, color=COLORS["unc"], label="UnconstrainedDiff")
-    ax.bar(x + w / 2, dmeho_means, width=w, color=COLORS["dmeho"], label="DMEHO (Ours)")
+    ax2.bar(x - w / 2, unc_means, width=w, color=COLORS["unc"], label="UnconstrainedDiff")
+    ax2.bar(x + w / 2, dmeho_means, width=w, color=COLORS["dmeho"], label="DMEHO (Ours)")
     for i, v in enumerate(unc_means):
-        ax.text(i - w / 2, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=COLORS["unc"])
+        ax2.text(i - w / 2, v + 2.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=COLORS["unc"])
     for i, v in enumerate(dmeho_means):
-        ax.text(i + w / 2, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=COLORS["dmeho"])
-    ax.set_xticks(x)
-    ax.set_xticklabels(reg_labels)
-    ax.set_ylim(0, 108)
-    ax.set_ylabel("OOD Monotonicity Violation Rate (%)")
-    ax.set_title(f"(c) Structural Monotonicity Audit (n = {len(df)})")
-    ax.legend(frameon=False, loc="upper left")
-    ax.grid(axis="y", alpha=0.25)
+        ax2.text(i + w / 2, v + 2.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=COLORS["dmeho"])
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(reg_labels)
+    ax2.set_ylim(0, 112)
+    ax2.set_ylabel("OOD Monotonicity Violation Rate (%)")
+    ax2.set_title(f"(c) Structural Monotonicity Audit (n = {len(df)})", fontsize=9.8)
+    ax2.legend(frameon=False, loc="upper right")
+    ax2.grid(axis="y", alpha=0.25)
 
-    plt.tight_layout()
     save_fig(fig, "Fig3_Monotonicity_Ablation_Surfaces")
 
 

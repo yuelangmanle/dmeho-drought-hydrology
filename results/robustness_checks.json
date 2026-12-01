@@ -1,0 +1,86 @@
+{
+  "high_vpd_drought_day_mae": {
+    "all_40": {
+      "n": 40,
+      "median_mae_soil": 0.1676,
+      "median_mae_dmeho": 0.1546,
+      "mean_mae_soil": 0.2471,
+      "mean_mae_dmeho": 0.2361,
+      "pct_reduction_mean": 4.45,
+      "wilcoxon_p_dmeho_better": 0.7427752231052707,
+      "win_rate_pct": 40.0
+    },
+    "water_limited_21": {
+      "n": 21,
+      "median_mae_soil": 0.1392,
+      "median_mae_dmeho": 0.1292,
+      "mean_mae_soil": 0.1451,
+      "mean_mae_dmeho": 0.1171,
+      "pct_reduction_mean": 19.32,
+      "wilcoxon_p_dmeho_better": 0.058883852717457844,
+      "win_rate_pct": 66.7
+    }
+  },
+  "multi_seed_stability": {
+    "54034": {
+      "aridity": 0.7,
+      "seeds": [
+        7,
+        21,
+        42,
+        99,
+        123
+      ],
+      "ood_kges": [
+        0.7264,
+        0.7231,
+        0.73,
+        0.7211,
+        0.7282
+      ],
+      "mean_kge": 0.7257,
+      "std_kge": 0.0033,
+      "max_mono_viol_pct": 0.0
+    },
+    "34011": {
+      "aridity": 0.76,
+      "seeds": [
+        7,
+        21,
+        42,
+        99,
+        123
+      ],
+      "ood_kges": [
+        0.5009,
+        0.5042,
+        0.7935,
+        0.7961,
+        0.5045
+      ],
+      "mean_kge": 0.6198,
+      "std_kge": 0.1428,
+      "max_mono_viol_pct": 0.0
+    },
+    "30012": {
+      "aridity": 0.8,
+      "seeds": [
+        7,
+        21,
+        42,
+        99,
+        123
+      ],
+      "ood_kges": [
+        0.8401,
+        0.8352,
+        0.8386,
+        0.8244,
+        0.8369
+      ],
+      "mean_kge": 0.835,
+      "std_kge": 0.0056,
+      "max_mono_viol_pct": 0.0
+    }
+  }
+}

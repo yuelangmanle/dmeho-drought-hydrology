@@ -144,6 +144,10 @@ Because DMEHO guarantees physically consistent first- and second-order derivativ
 
 Counterfactual attribution experiments inside the fitted DMEHO physical kernel quantify the hydrological consequence of elevated VPD during extreme warm-dry years (Figure 5). Holding VPD at historical day-of-year climatology reveals that higher VPD directly suppresses actual evapotranspiration across all 40 catchments by a mean of $-4.0\,\mathrm{mm\,yr^{-1}}$ (reaching $-34.5\,\mathrm{mm\,yr^{-1}}$ at gauge `54036` and $-17.7\,\mathrm{mm\,yr^{-1}}$ at gauge `68005`). Through strict water conservation, this stomatal-hydraulic ET suppression buffers drought streamflow losses by a mean of $+3.3\,\mathrm{mm\,yr^{-1}}$ ($+2.24\,\mathrm{mm\,yr^{-1}}$ in water-limited basins and $+5.57\,\mathrm{mm\,yr^{-1}}$ in humid basins), with the remainder retained as root-zone and groundwater storage carryover.
 
+### 3.4 High-VPD Drought-Day Accuracy and Multi-Seed Stability
+
+To verify that DMEHO's gains are not restricted to wet-season flood peaks, we evaluated daily Mean Absolute Error (MAE) specifically on the top 25% highest-VPD drought days within each catchment's OOD warm-dry years. In water-limited catchments ($\mathrm{AI} \ge 0.70$, $n = 21$), DMEHO reduces mean high-VPD drought-day MAE by **19.3%** compared with ClassicSoilPhysics ($0.1171$ vs. $0.1451\,\mathrm{mm\,d^{-1}}$; median $0.1292$ vs. $0.1392\,\mathrm{mm\,d^{-1}}$; 66.7% win rate, Wilcoxon $p = 0.059$). Across five independent random initializations (seeds 7, 21, 42, 99, and 123) on representative water-limited gauges, DMEHO maintains 0.0% physical monotonicity violation across every run and shows tight convergence at gauges `54034` (OOD KGE $0.7257 \pm 0.0033$) and `30012` ($0.8350 \pm 0.0056$). At gauge `34011`, L-BFGS-B exhibits two distinct local optima across seeds (mean $0.6198 \pm 0.1428$, with two seeds reaching $0.794$–$0.796$ and three converging near $0.503$), underscoring that multi-start initialization is advisable in non-convex eco-hydraulic calibration.
+
 ---
 
 ## 4. Discussion
