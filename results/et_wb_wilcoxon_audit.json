@@ -1,0 +1,90 @@
+{
+  "all_101": {
+    "n": 101,
+    "dmeho_mae": 37.87,
+    "soil": {
+      "mae": 39.05,
+      "pct_reduction": 3.0,
+      "wilcoxon_p": 0.26045,
+      "win_rate_pct": 49.5
+    },
+    "jarvis": {
+      "mae": 37.81,
+      "pct_reduction": -0.2,
+      "wilcoxon_p": 0.56459,
+      "win_rate_pct": 45.5
+    },
+    "unc": {
+      "mae": 39.28,
+      "pct_reduction": 3.6,
+      "wilcoxon_p": 0.42905,
+      "win_rate_pct": 47.5
+    }
+  },
+  "Humid": {
+    "n": 55,
+    "dmeho_mae": 45.4,
+    "soil": {
+      "mae": 45.53,
+      "pct_reduction": 0.3,
+      "wilcoxon_p": 0.72404,
+      "win_rate_pct": 45.5
+    },
+    "jarvis": {
+      "mae": 46.08,
+      "pct_reduction": 1.5,
+      "wilcoxon_p": 0.55663,
+      "win_rate_pct": 45.5
+    },
+    "unc": {
+      "mae": 45.65,
+      "pct_reduction": 0.5,
+      "wilcoxon_p": 0.82382,
+      "win_rate_pct": 40.0
+    }
+  },
+  "Transitional": {
+    "n": 25,
+    "dmeho_mae": 33.22,
+    "soil": {
+      "mae": 33.72,
+      "pct_reduction": 1.5,
+      "wilcoxon_p": 0.66396,
+      "win_rate_pct": 44.0
+    },
+    "jarvis": {
+      "mae": 30.73,
+      "pct_reduction": -8.1,
+      "wilcoxon_p": 0.98033,
+      "win_rate_pct": 32.0
+    },
+    "unc": {
+      "mae": 33.3,
+      "pct_reduction": 0.2,
+      "wilcoxon_p": 0.33932,
+      "win_rate_pct": 52.0
+    }
+  },
+  "WaterLimited": {
+    "n": 21,
+    "dmeho_mae": 23.67,
+    "soil": {
+      "mae": 28.44,
+      "pct_reduction": 16.8,
+      "wilcoxon_p": 0.02735,
+      "win_rate_pct": 66.7
+    },
+    "jarvis": {
+      "mae": 24.56,
+      "pct_reduction": 3.6,
+      "wilcoxon_p": 0.15191,
+      "win_rate_pct": 61.9
+    },
+    "unc": {
+      "mae": 29.74,
+      "pct_reduction": 20.4,
+      "wilcoxon_p": 0.0822,
+      "win_rate_pct": 61.9
+    }
+  }
+}
