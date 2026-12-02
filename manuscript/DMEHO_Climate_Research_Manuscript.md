@@ -166,8 +166,6 @@ Across the complete cohort of 101 near-natural UK Benchmark Network catchments (
 
 **Author Contributions (CRediT)**: Zijie Deng — Conceptualization, Methodology, Software verification, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.
 
-**Generative AI Disclosure (Inter-Research Policy Compliance)**: In accordance with the Inter-Research Generative AI Policy, the author discloses that a generative AI assistant (Google Gemini) assisted with literature organization, software engineering of the native C99 discrete-adjoint and GRU kernels, automated testing, multi-agent adversarial mock peer-review auditing, conceptual illustration drafting, and English-language editing. All mathematical formulations, numerical gradient verifications, empirical CAMELS-GB analyses, reference metadata, and scientific interpretations were verified by the author, who assumes full responsibility for the manuscript.
-
 ---
 
 ## LITERATURE CITED

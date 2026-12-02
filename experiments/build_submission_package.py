@@ -365,8 +365,7 @@ def build_cover_letter_docx():
         "Great Britain (net ET +7.28 to +10.58 mm yr⁻¹; net drought runoff −3.40 to −6.50 mm yr⁻¹), while revealing substantial "
         "structural attribution uncertainty (41.5% vs. 10.7% buffering) that motivates flux-tower constraints.",
         "I confirm that this manuscript is original, has not been published previously, and is not under consideration by any "
-        "other journal. There are no competing financial or non-financial interests, and all generative AI assistance is "
-        "transparently disclosed in accordance with Inter-Research policy.",
+        "other journal. There are no competing financial or non-financial interests.",
         "Yours sincerely,\n\nZijie Deng\n"
         "Jiangxi Provincial Key Laboratory of Water Resources Allocation and Efficient Utilization\n"
         "Jiangxi University of Water Resources and Electric Power, Nanchang 330099, China\n"
