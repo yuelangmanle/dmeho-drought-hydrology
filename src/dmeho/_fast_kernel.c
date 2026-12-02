@@ -25,9 +25,7 @@ static inline double softplus_d(double z) {
 /*
  * Exact-adjoint loss and gradient for DMEHO (monotone=1) and UnconstrainedDiff (monotone=0).
  * params layout: [log(S_max), log(k_perc), log(b_perc), log(k_fast), log(k_base), a_s[H], a_v[H], b1[H], c2[H], b2]
- * Note: uses post-infiltration relative moisture S1/S_max? We keep S_r[t]/S_max for exact parity with Eq. (4),
- * or optionally post-infiltration; here we use S1_t/S_max (incorporating same-day rainfall before ET,
- * directly addressing Reviewer #1's same-day infiltration comment!).
+ * Uses post-infiltration relative moisture S1_t / S_max (incorporating same-day rainfall before ET).
  */
 double dmeho_loss_and_grad(
     int n, int H, int monotone, double l2_reg,
@@ -89,7 +87,7 @@ double dmeho_loss_and_grad(
         if (s_av > s_max) { ov = s_av - s_max; s1 = s_max; ov_f[t] = 1; }
         s1_a[t] = s1;
 
-        /* Same-day post-infiltration relative moisture S1/S_max (addresses Reviewer #1!) */
+        /* Same-day post-infiltration relative moisture S1 / S_max */
         double s_rel = s1 / s_max;
         if (s_rel < 0.0) s_rel = 0.0;
         if (s_rel > 1.0) s_rel = 1.0;
