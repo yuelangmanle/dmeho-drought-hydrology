@@ -344,7 +344,7 @@ def add_bookmark_to_paragraph(p, name: str):
     BOOKMARK_COUNTER += 1
     bm_start = w_el("bookmarkStart", {f"{{{W_NS}}}id": bm_id, f"{{{W_NS}}}name": name})
     bm_end = w_el("bookmarkEnd", {f"{{{W_NS}}}id": bm_id})
-    p._p.insert(0, bm_start)
+    p._p.insert(1 if p._p.pPr is not None else 0, bm_start)
     p._p.append(bm_end)
 
 
@@ -404,12 +404,12 @@ def extract_reference_specs(md_text: str):
         authors = [a.strip() for a in authors_str.split(",")]
         first_surname = authors[0].split(" ")[0]
         if len(authors) == 1:
-            pat = rf"\b{re.escape(first_surname)}\s*\(?{year}\)?"
+            pat = rf"\b{re.escape(first_surname)}\s*(?:\({year}\)|{year})"
         elif len(authors) == 2 and "and others" not in authors_str:
             second_surname = authors[1].split(" ")[0]
-            pat = rf"\b{re.escape(first_surname)}\s*&\s*{re.escape(second_surname)}\s*\(?{year}\)?"
+            pat = rf"\b{re.escape(first_surname)}\s*&\s*{re.escape(second_surname)}\s*(?:\({year}\)|{year})"
         else:
-            pat = rf"\b{re.escape(first_surname)}\s+et al\.\s*\(?{year}\)?"
+            pat = rf"\b{re.escape(first_surname)}\s+et al\.\s*(?:\({year}\)|{year})"
         specs.append((pat, anchor, r))
     # Sort longest pattern first to avoid any prefix collision
     specs.sort(key=lambda x: len(x[0]), reverse=True)
@@ -422,7 +422,7 @@ def build_xref_master_regex(ref_specs):
         # Multi-equation lists / ranges: Equations 3, 4, 5, 6, and 7 | Equations 3–7 | Equations 8 and 9
         ("EQ_MULTI", r"\bEquations?\s+\d+(?:(?:\s*,\s*\d+)*(?:\s*,?\s*and\s+\d+)|\s*[–-]\s*\d+)"),
         # Single equation: Equation 10 | Equation (10) | Eq. 10
-        ("EQ_SINGLE", r"\b(?:Equation|Eq\.)\s*\(?\d+\)?"),
+        ("EQ_SINGLE", r"\b(?:Equation|Eq\.)\s*(?:\(\d+\)|\d+)"),
         # Tables: Table 1, Table 2
         ("TAB", r"\bTable\s+\d+"),
         # Figures: Figure 1, Figure 2a, Figure 2b,c, Figure 3a,c,d
@@ -574,7 +574,11 @@ def set_inter_research_style(doc: Document, double_space: bool = True, restart_l
             lnNumType = OxmlElement("w:lnNumType")
             lnNumType.set(qn("w:countBy"), "1")
             lnNumType.set(qn("w:restart"), "newPage")
-            sec._sectPr.append(lnNumType)
+            cols_el = sec._sectPr.find(qn("w:cols"))
+            if cols_el is not None:
+                sec._sectPr.insert(list(sec._sectPr).index(cols_el), lnNumType)
+            else:
+                sec._sectPr.append(lnNumType)
 
 
 def set_borderless_table(table):
@@ -833,7 +837,7 @@ def build_supplementary_docx():
     doc = Document()
     set_inter_research_style(doc, double_space=False, restart_line_nums=False)
     p = doc.add_paragraph()
-    r = p.add_run("Supplementary Material — Table S1: Complete 101-Catchment v3.0 Results (HY1986–HY2015, Equal 3-Seed Multi-Start)")
+    r = p.add_run("Supplementary Material — Table S1: Complete 101-Catchment v5.1 Results (HY1986–HY2015, Equal 3-Seed Multi-Start)")
     r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(12)
     cols = ["gauge_id", "aridity", "regime", "kge_soil", "kge_jarvis", "kge_gru", "kge_unc", "kge_dmeho",
             "et_wb_obs_yr", "et_jarvis_yr", "et_dmeho_yr", "viol_unc_1e3", "det_d_net", "det_j_net"]
