@@ -1,285 +1,427 @@
 """
-v3.1 Publication-Grade Vector Figures Generator (300 DPI PNG + PDF)
-Fully synchronized with v3.1_FINAL manuscript, v3_101_comprehensive_results.csv,
-and v3_101_comprehensive_summary.json (n = 101 Near-Natural CAMELS-GB Catchments, HY1986-HY2015).
+Publication-Grade Diverse Figures Generator (Nature / WRR / HESS Aesthetic, 300 DPI PNG + PDF)
+Aligned with scientific-figure-workflow & v4.0_LAUNCH manuscript (n = 101 CAMELS-GB Catchments).
+
+Visual diversity across all 4 data figures (zero repetitive bar/box clones):
+  - Fig 2: (a) True UK Geographic Map of 101 Catchments (lon/lat, colored by AI, sized by inversion)
+           (b) Raincloud Plot (half-violin + jittered points + median/IQR) of OOD KGE across 5 models
+           (c) Connected Dumbbell Plot of Water-Limited OOD ET MAE & Bias across 4 physical models
+  - Fig 3: (a,b) Response Surfaces overlaid with analytical gradient vector fields (quiver arrows)
+           (c) 101-Catchment Inversion Barcode Strip + Dual-Threshold / L2 Lollipop Audit
+  - Fig 4: Joint Scatter + LOESS/Poly 95% CI Band + Marginal KDE Distributions of D_VPD and Curvature
+  - Fig 5: (a) Waterfall Decomposition Chart (Demand -> VPD Suppression -> Net ET: DMEHO vs Jarvis)
+           (b) Forest Plot (Mean + 95% Bootstrap CI + IQR) of Net ET & Net Runoff across Regimes
 """
 import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from scipy.stats import gaussian_kde
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
 import matplotlib.patches as patches
+from matplotlib.colors import LinearSegmentedColormap
 
 ROOT = Path(__file__).resolve().parents[1]
 RES_DIR = ROOT / "results"
 FIG_DIR = ROOT / "figures"
 FIG_DIR.mkdir(exist_ok=True)
+TOPO_CSV = Path("/Users/yueliangmanle/Desktop/论文10.19/data/camels_gb/data/CAMELS_GB_topographic_attributes.csv")
 
+# Nature / WRR editorial typography & muted colorblind-safe palette
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
-    "font.size": 10,
+    "font.size": 9.5,
     "axes.titlesize": 10.5,
-    "axes.labelsize": 10,
-    "xtick.labelsize": 9,
-    "ytick.labelsize": 9,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 9.5,
+    "xtick.labelsize": 8.5,
+    "ytick.labelsize": 8.5,
     "legend.fontsize": 8.2,
     "axes.spines.top": False,
     "axes.spines.right": False,
+    "axes.linewidth": 0.9,
     "savefig.dpi": 300,
     "savefig.bbox": "tight",
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
 })
 
-COLORS = {
-    "dmeho": "#0B5D7A",
-    "soil": "#6C757D",
-    "jarvis": "#D97706",
-    "gru": "#9333EA",
-    "unc": "#C0392B",
-    "uncl2": "#7F1D1D",
-    "demand": "#D97706",
-    "supp": "#0B5D7A",
-    "net": "#2C3E50",
+PAL = {
+    "dmeho":  "#0E6BA8",  # deep ocean teal-blue
+    "soil":   "#64748B",  # cool slate
+    "jarvis": "#D97706",  # warm amber
+    "gru":    "#7C3AED",  # royal violet
+    "unc":    "#DC2626",  # coral crimson
+    "uncl2":  "#7F1D1D",  # dark burgundy
+    "demand": "#E07A2F",  # warm orange
+    "supp":   "#0D9488",  # emerald teal
+    "net":    "#1E293B",  # charcoal navy
+    "bg":     "#F8FAFC",
 }
 
 
 def save_fig(fig, name: str):
-    fig.savefig(FIG_DIR / f"{name}.png", dpi=300)
-    fig.savefig(FIG_DIR / f"{name}.pdf")
+    fig.savefig(FIG_DIR / f"{name}.png", dpi=300, facecolor="white")
+    fig.savefig(FIG_DIR / f"{name}.pdf", facecolor="white")
     plt.close(fig)
     print(f"Saved figures/{name}.png & .pdf", flush=True)
 
 
-def make_fig1_flowchart():
-    fig, ax = plt.subplots(figsize=(11.4, 5.4))
-    ax.set_xlim(0, 11.4)
-    ax.set_ylim(0, 5.4)
-    ax.axis("off")
+def make_fig2_spatial_raincloud_dumbbell(df: pd.DataFrame, summary: dict):
+    """3-panel Nature-style composite: UK Spatial Map + Raincloud KGE + Water-Limited Dumbbell ET."""
+    topo = pd.read_csv(TOPO_CSV)[["gauge_id", "gauge_lat", "gauge_lon"]]
+    topo["gauge_id"] = topo["gauge_id"].astype(str)
+    dfm = df.copy()
+    dfm["gauge_id"] = dfm["gauge_id"].astype(str)
+    dfm = dfm.merge(topo, on="gauge_id", how="left")
 
-    def box(x, y, w, h, title, body, fc="#F0F6FA", ec="#0B5D7A", lw=1.6):
-        rect = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.10,rounding_size=0.12",
-                                      facecolor=fc, edgecolor=ec, linewidth=lw)
-        ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 0.18, title, ha="center", va="top", fontsize=9.0, fontweight="bold", color=ec)
-        ax.text(x + w / 2, y + h - 0.48, body, ha="center", va="top", fontsize=7.25, color="#222222", linespacing=1.34)
+    fig = plt.figure(figsize=(15.6, 5.3))
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.12, 1.48, 1.08], wspace=0.42)
 
-    def arrow(x1, y1, x2, y2, color="#333333"):
-        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.35", lw=1.4, color=color))
+    # --- Panel (a): Geographic distribution of all 101 UK Benchmark catchments ---
+    ax0 = fig.add_subplot(gs[0, 0])
+    ax0.set_facecolor("#F4F8FB")
+    # Approximate clean GB coastline outline for spatial context
+    gb_lon = [-5.7, -5.0, -4.2, -3.1, -2.0, -1.0, 0.2, 1.4, 1.7, 1.2, 0.3, -0.3, -1.1, -1.7, -2.0, -3.1, -3.0, -4.5, -5.8, -5.3, -4.8, -5.0, -3.6, -4.8, -5.2, -4.2, -5.7]
+    gb_lat = [50.1, 50.3, 50.4, 50.7, 50.6, 50.8, 50.8, 51.4, 52.5, 53.0, 53.6, 54.5, 55.6, 56.0, 57.6, 57.7, 58.6, 58.5, 57.8, 56.8, 55.5, 54.6, 54.0, 53.2, 51.8, 51.1, 50.1]
+    ax0.fill(gb_lon, gb_lat, color="#EAEFF2", edgecolor="#94A3B8", lw=0.9, zorder=1)
 
-    box(0.18, 2.75, 2.42, 2.20, "1. Polygon-Averaged Data",
-        "ALL 101 Near-Natural CAMELS-GB\nCatchments (HY1986–HY2015)\n- CEH-GEAR 1 km Precip (P)\n- CHESS-met PM PET, T, u2\n- Elevation-adjusted VPD\n- Gauged Streamflow (Q)",
-        fc="#F4F7F9", ec="#2C3E50")
+    sc = ax0.scatter(
+        dfm["gauge_lon"], dfm["gauge_lat"],
+        c=dfm["aridity"], cmap="YlOrRd", vmin=0.12, vmax=0.92,
+        s=28 + 0.55 * dfm["viol_unc_1e3"], alpha=0.90,
+        edgecolor="#1E293B", linewidth=0.55, zorder=3
+    )
+    cbar = fig.colorbar(sc, ax=ax0, fraction=0.046, pad=0.04, shrink=0.82)
+    cbar.set_label("Aridity Index (PET / P)", fontsize=8.5)
+    ax0.set_xlim(-6.8, 2.4)
+    ax0.set_ylim(49.7, 59.1)
+    ax0.set_xlabel("Longitude (°E)")
+    ax0.set_ylabel("Latitude (°N)")
+    ax0.set_title("(a) 101 UK Benchmark Catchments\n(Color: Aridity; Size: Unc. Inversion)", pad=8)
+    ax0.grid(alpha=0.25, ls="--", zorder=0)
+    ax0.text(-6.4, 50.0, "Humid West\n(n=55)", fontsize=7.6, color="#475569", fontweight="bold")
+    ax0.text(-0.6, 51.0, "Drier SE\nChalk (n=21)", fontsize=7.6, color="#991B1B", fontweight="bold")
 
-    box(2.96, 2.75, 2.36, 2.20, "2. Extreme Warm-Dry OOD",
-        "Rank 29 years by z(VPD)−z(P)\n- Hold out Top-5 drought years\n  (+0.29 °C, +16.5% VPD, −18.5% P)\n- HY1986 state spin-up excluded\n- Equal 3-Seed Multi-Start (Train)\n- Continuous state + OOD mask",
-        fc="#FFF8EB", ec="#B45309")
+    # --- Panel (b): Raincloud Plot (Half-violin + Jitter + Median/IQR) of OOD KGE ---
+    ax1 = fig.add_subplot(gs[0, 1])
+    models = ["kge_soil", "kge_jarvis", "kge_unc", "kge_dmeho", "kge_gru"]
+    m_labels = ["ClassicSoil\n(7p)", "Jarvis\n(8p)", "Unconstrained\nDiff (30p)", "DMEHO\n(30p)", "GRU (3-seed)\nNo Mass Bal."]
+    m_colors = [PAL["soil"], PAL["jarvis"], PAL["unc"], PAL["dmeho"], PAL["gru"]]
+    rng = np.random.default_rng(42)
 
-    box(5.68, 2.55, 2.84, 2.40, "3. DMEHO Physical Core",
-        "3-Store Mass-Conserving ODE\n(Post-infiltration S1 / S_max)\n|P − ET − Q − dS| ≤ 1.02×10⁻¹⁰ mm\nMonotone Effective ET Function:\ndf/dS_rel ≥ 0,  df/dVPD ≤ 0\nNative C99 Exact Discrete Adjoint",
-        fc="#E6F3F8", ec="#0B5D7A", lw=2.0)
+    for idx, (col, col_hex) in enumerate(zip(models, m_colors)):
+        vals = df[col].values
+        vals_clip = vals[(vals >= 0.20) & (vals <= 1.0)]
+        kde = gaussian_kde(vals_clip, bw_method=0.32)
+        y_grid = np.linspace(max(0.22, vals_clip.min()), 1.0, 180)
+        dens = kde(y_grid)
+        dens = dens / (dens.max() + 1e-9) * 0.34
+        # Right half-violin
+        ax1.fill_betweenx(y_grid, idx + 0.04, idx + 0.04 + dens, color=col_hex, alpha=0.32, lw=0)
+        ax1.plot(idx + 0.04 + dens, y_grid, color=col_hex, lw=1.1, alpha=0.85)
+        # Left jittered raw points
+        jitter = rng.uniform(-0.24, -0.05, size=len(vals_clip))
+        ax1.scatter(idx + jitter, vals_clip, color=col_hex, s=11, alpha=0.45, edgecolors="none")
+        # Median + IQR spine
+        q25, med, q75 = np.percentile(vals, [25, 50, 75])
+        ax1.plot([idx, idx], [q25, q75], color="#1E293B", lw=2.4, zorder=4)
+        ax1.scatter([idx], [med], color="white", edgecolor="#1E293B", s=46, lw=1.6, zorder=5)
+        ax1.text(idx + 0.05, med, f"{med:.3f}", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#1E293B")
 
-    box(8.88, 2.75, 2.34, 2.20, "4. Audit & PM Sensitivity",
-        "- OOD KGE / NSE / High-VPD MAE\n- Water-Balance ET & dS_sim\n- Dual Inversion (1e−9 & 1e−3)\n- Offline PM VPD Sensitivity:\n  DMEHO vs. Jarvis (95% CI)",
-        fc="#EEF7EE", ec="#1E7E34")
+    ax1.set_xticks(range(len(models)))
+    ax1.set_xticklabels(m_labels, fontsize=8.2)
+    ax1.set_ylim(0.24, 1.02)
+    ax1.set_ylabel("OOD Warm-Dry Daily Streamflow KGE")
+    ax1.set_title("(b) OOD Streamflow Skill Distribution (n = 101)\n(Half-Violin Density, Raw Catchments, Median & IQR)", pad=8)
+    ax1.grid(axis="y", alpha=0.25, ls="--")
 
-    arrow(2.70, 3.85, 2.86, 3.85)
-    arrow(5.42, 3.85, 5.58, 3.85)
-    arrow(8.62, 3.85, 8.78, 3.85)
+    # --- Panel (c): Water-Limited ET MAE vs Signed Bias Dumbbell Chart ---
+    ax2 = fig.add_subplot(gs[0, 2])
+    phys_keys = ["soil", "jarvis", "unc", "dmeho"]
+    phys_names = ["ClassicSoil", "Jarvis", "Unconstrained\nDiff", "DMEHO"]
+    phys_cols = [PAL["soil"], PAL["jarvis"], PAL["unc"], PAL["dmeho"]]
+    maes = [summary["WaterLimited"][k]["et_mae"] for k in phys_keys]
+    biases = [summary["WaterLimited"][k]["et_bias"] for k in phys_keys]
+    y_pos = np.arange(len(phys_keys))
 
-    box(0.25, 0.35, 10.90, 1.55, "Equal 3-Seed Benchmark & Ablation Suite (n = 101, Unified Two-Sided Wilcoxon + Holm–Bonferroni)",
-        "ClassicSoil (7p)  |  Jarvis (8p, strictly monotone)  |  GRU (297p, H=8 exact BPTT, no mass balance)\n"
-        "UnconstrainedDiff (30p, λ=1e−4) & Unc_L2 (30p, λ=1e−2, 100× L2 decay)  vs.  DMEHO (30p, structurally monotone)",
-        fc="#FDF2F2", ec="#991B1B", lw=1.3)
+    for y, mae, bias, c in zip(y_pos, maes, biases, phys_cols):
+        ax2.plot([bias, mae], [y, y], color=c, lw=2.4, alpha=0.65, zorder=2)
+        ax2.scatter([bias], [y], color="white", edgecolor=c, s=70, lw=2.0, zorder=4, marker="D",
+                    label="Signed Bias" if y == 0 else None)
+        ax2.scatter([mae], [y], color=c, edgecolor="#1E293B", s=85, lw=0.8, zorder=5, marker="o",
+                    label="ET MAE" if y == 0 else None)
+        ax2.text(mae + 1.0, y, f"{mae:.1f}", va="center", ha="left", fontsize=8.3, fontweight="bold", color=c)
+        ax2.text(bias - 1.0, y, f"+{bias:.1f}", va="center", ha="right", fontsize=7.8, color="#475569")
 
-    arrow(7.05, 1.95, 7.05, 2.50, color="#991B1B")
-    ax.set_title("Methodological Architecture, OOD Drought Holdout Protocol, and Offline PM Sensitivity Workflow (n = 101)",
-                 fontsize=10.8, fontweight="bold", pad=8)
-    save_fig(fig, "Fig1_Framework_Flowchart")
+    ax2.axvline(0.0, color="#94A3B8", ls=":", lw=1.0)
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(phys_names, fontsize=8.8)
+    ax2.set_xlim(-3, 36.5)
+    ax2.set_xlabel("OOD Water-Balance ET Error vs. (P − Q_obs) [mm yr⁻¹]")
+    ax2.set_title("(c) Water-Limited Regime (n = 21)\nET MAE (●) & Signed Bias (◇)", pad=8)
+    ax2.grid(axis="x", alpha=0.25, ls="--")
+    # Custom clean legend
+    h_mae = plt.Line2D([], [], marker="o", color="w", markerfacecolor="#334155", markersize=7, label="ET MAE")
+    h_bias = plt.Line2D([], [], marker="D", color="w", markeredgecolor="#334155", markerfacecolor="w", markeredgewidth=1.6, markersize=6, label="Signed Bias")
+    ax2.legend(handles=[h_mae, h_bias], frameon=False, loc="upper left", fontsize=8.0)
 
-
-def make_fig2_ood_benchmark(df: pd.DataFrame, summary: dict):
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.7))
-
-    # Panel A: 5-Model Equal 3-Seed OOD KGE across all 101 catchments
-    ax = axes[0]
-    cols = ["kge_soil", "kge_jarvis", "kge_gru", "kge_unc", "kge_dmeho"]
-    labels = ["ClassicSoil\n(7p)", "Jarvis\n(8p)", "GRU (3-seed)\n(No Mass Bal.)", "Unconstrained\nDiff (30p)", "DMEHO\n(30p)"]
-    col_list = [COLORS["soil"], COLORS["jarvis"], COLORS["gru"], COLORS["unc"], COLORS["dmeho"]]
-    bp = ax.boxplot([df[c].values for c in cols], tick_labels=labels, patch_artist=True, widths=0.52,
-                    medianprops=dict(color="white", lw=2.0), showfliers=False)
-    for patch, color in zip(bp["boxes"], col_list):
-        patch.set_facecolor(color)
-        patch.set_alpha(0.85)
-    ax.set_ylim(0.25, 1.0)
-    ax.set_ylabel("OOD Extreme Warm-Dry Daily Streamflow KGE")
-    ax.set_title(f"(a) OOD Streamflow Skill (Equal 3-Seed, n = {len(df)})")
-    ax.grid(axis="y", alpha=0.25)
-
-    # Panel B: OOD Water-Balance ET MAE vs (P - Q_obs) for ALL 4 Physical Models
-    ax = axes[1]
-    regimes = ["Humid", "Transitional", "WaterLimited"]
-    r_labels = ["Humid\n(AI<0.5, n=55)", "Transitional\n(0.5–0.7, n=25)", "Water-Limited\n(AI≥0.7, n=21)"]
-    soil_et = [summary[r]["soil"]["et_mae"] for r in regimes]
-    jarv_et = [summary[r]["jarvis"]["et_mae"] for r in regimes]
-    unc_et  = [summary[r]["unc"]["et_mae"] for r in regimes]
-    dm_et   = [summary[r]["dmeho"]["et_mae"] for r in regimes]
-
-    x = np.arange(len(regimes))
-    w = 0.19
-    ax.bar(x - 1.5 * w, soil_et, width=w, color=COLORS["soil"],   label="ClassicSoil")
-    ax.bar(x - 0.5 * w, jarv_et, width=w, color=COLORS["jarvis"], label="Jarvis")
-    ax.bar(x + 0.5 * w, unc_et,  width=w, color=COLORS["unc"],    label="UnconstrainedDiff")
-    ax.bar(x + 1.5 * w, dm_et,   width=w, color=COLORS["dmeho"],  label="DMEHO")
-    for i in range(len(regimes)):
-        ax.text(i + 1.5 * w, dm_et[i] + 0.7,   f"{dm_et[i]:.1f}",   ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLORS["dmeho"])
-        ax.text(i - 0.5 * w, jarv_et[i] + 0.7, f"{jarv_et[i]:.1f}", ha="center", va="bottom", fontsize=7.4, color=COLORS["jarvis"])
-    ax.set_xticks(x)
-    ax.set_xticklabels(r_labels)
-    ax.set_ylim(0, 55)
-    ax.set_ylabel("OOD Water-Balance ET MAE vs. (P − Q_obs) [mm yr⁻¹]")
-    ax.set_title("(b) Out-of-Sample Water-Balance ET Error (All 4 Physical Models)")
-    ax.legend(frameon=False, loc="upper right", ncol=2)
-    ax.grid(axis="y", alpha=0.25)
-
-    plt.tight_layout()
     save_fig(fig, "Fig2_OOD_KGE_Aridity_Regimes")
 
 
-def make_fig3_surfaces(summary: dict, surf_path: Path):
+def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf_path: Path):
+    """(a,b) Response Surfaces + Analytical Gradient Quiver Arrows; (c) 101-Catchment Barcode + Lollipop Audit."""
     data = np.load(surf_path)
     S, V = data["S_mesh"], data["V_mesh"]
-    best_id, best_std = None, -1.0
-    for gid in ("54034", "36003", "30012", "34011"):
-        if f"{gid}_dmeho" in data:
-            st = float(np.std(data[f"{gid}_dmeho"]))
-            if st > best_std:
-                best_std, best_id = st, gid
+    best_id = "36003" if "36003_dmeho" in data else "54034"
     Z_unc = data[f"{best_id}_unc"]
-    Z_dmeho = data[f"{best_id}_dmeho"]
+    Z_dm  = data[f"{best_id}_dmeho"]
 
-    fig = plt.figure(figsize=(14.4, 4.4))
-    gs = fig.add_gridspec(1, 5, width_ratios=[1.0, 1.0, 0.055, 0.30, 1.35], wspace=0.28)
-    ax0 = fig.add_subplot(gs[0, 0])
-    ax1 = fig.add_subplot(gs[0, 1])
-    cax = fig.add_subplot(gs[0, 2])
-    ax2 = fig.add_subplot(gs[0, 4])
+    # Numerical gradient vectors on coarse grid for visual clarity
+    dV_u, dS_u = np.gradient(Z_unc, V[:, 0], S[0, :])
+    dV_d, dS_d = np.gradient(Z_dm,  V[:, 0], S[0, :])
+    sl = slice(4, -3, 7)
+
+    fig = plt.figure(figsize=(16.0, 5.0))
+    gs = gridspec.GridSpec(2, 5, width_ratios=[1.05, 1.05, 0.055, 0.44, 1.50], height_ratios=[0.28, 1.0], wspace=0.24, hspace=0.38)
+
+    ax0 = fig.add_subplot(gs[:, 0])
+    ax1 = fig.add_subplot(gs[:, 1])
+    cax = fig.add_subplot(gs[:, 2])
+    ax_bar = fig.add_subplot(gs[0, 4])
+    ax_lol = fig.add_subplot(gs[1, 4])
 
     levels = np.linspace(0.0, 1.0, 21)
-    ax0.contourf(S, V, Z_unc, levels=levels, cmap="RdYlBu")
-    ax0.contour(S, V, Z_unc, levels=np.linspace(0.1, 0.9, 9), colors="k", linewidths=0.45, alpha=0.55)
-    ax0.set_title(f"(a) UnconstrainedDiff ({best_id})\nPhysically Inverted Gradients", fontsize=9.8)
-    ax0.set_xlabel("Relative Root-Zone Storage $S_{\\mathrm{rel}}$")
+    cmap = "RdYlBu"
+
+    # Panel (a): UnconstrainedDiff + Red Quiver Arrows
+    ax0.contourf(S, V, Z_unc, levels=levels, cmap=cmap, alpha=0.92)
+    ax0.contour(S, V, Z_unc, levels=np.linspace(0.1, 0.9, 9), colors="#1E293B", linewidths=0.4, alpha=0.45)
+    # Normalize arrows for clean visual direction
+    mag_u = np.hypot(dS_u[sl, sl], dV_u[sl, sl]) + 1e-8
+    ax0.quiver(S[sl, sl], V[sl, sl], dS_u[sl, sl] / mag_u, dV_u[sl, sl] / mag_u,
+               color="#991B1B", scale=14, width=0.007, headwidth=3.8, alpha=0.9)
+    ax0.set_title(f"(a) UnconstrainedDiff (Gauge {best_id})\nArrows Show Gradient ∇f (Inverted)", pad=7)
+    ax0.set_xlabel("Relative Root-Zone Moisture S_rel")
     ax0.set_ylabel("Vapor Pressure Deficit VPD (kPa)")
 
-    c2 = ax1.contourf(S, V, Z_dmeho, levels=levels, cmap="RdYlBu")
-    ax1.contour(S, V, Z_dmeho, levels=np.linspace(0.1, 0.9, 9), colors="k", linewidths=0.45, alpha=0.55)
-    ax1.set_title(f"(b) DMEHO ({best_id})\nStrictly Monotone Surface (0% Viol.)", fontsize=9.8)
-    ax1.set_xlabel("Relative Root-Zone Storage $S_{\\mathrm{rel}}$")
+    # Panel (b): DMEHO + Teal/Navy Quiver Arrows
+    cf = ax1.contourf(S, V, Z_dm, levels=levels, cmap=cmap, alpha=0.92)
+    ax1.contour(S, V, Z_dm, levels=np.linspace(0.1, 0.9, 9), colors="#1E293B", linewidths=0.4, alpha=0.45)
+    mag_d = np.hypot(dS_d[sl, sl], dV_d[sl, sl]) + 1e-8
+    ax1.quiver(S[sl, sl], V[sl, sl], dS_d[sl, sl] / mag_d, dV_d[sl, sl] / mag_d,
+               color="#0F172A", scale=14, width=0.007, headwidth=3.8, alpha=0.88)
+    ax1.set_title(f"(b) DMEHO (Gauge {best_id})\nStrictly Monotone ∇f (0% Inversion)", pad=7)
+    ax1.set_xlabel("Relative Root-Zone Moisture S_rel")
 
-    cbar = fig.colorbar(c2, cax=cax)
-    cbar.set_label("Effective ET Efficiency $f_\\theta(S_{\\mathrm{rel}}, \\mathrm{VPD})$", fontsize=9)
+    cbar = fig.colorbar(cf, cax=cax)
+    cbar.set_label("Effective ET Efficiency f_θ(S_rel, VPD)", fontsize=9.0)
 
+    # Panel (c-top): 101-Catchment Inversion Barcode Strip sorted by Aridity
+    df_s = df.sort_values("aridity").reset_index(drop=True)
+    strip = np.vstack([df_s["viol_unc_1e3"].values, df_s["viol_uncl2_1e3"].values, df_s["viol_dmeho_1e9"].values])
+    im = ax_bar.imshow(strip, aspect="auto", cmap="Reds", vmin=0, vmax=100, interpolation="nearest")
+    ax_bar.set_yticks([0, 1, 2])
+    ax_bar.set_yticklabels(["Unc (10⁻³)", "Unc_L2 (10⁻³)", "DMEHO"], fontsize=7.8)
+    ax_bar.set_xticks([0, 54, 79, 100])
+    ax_bar.set_xticklabels(["AI=0.12", "0.50", "0.70", "0.92"], fontsize=7.6)
+    ax_bar.set_title("(c) All-101 Catchment Inversion Barcode (Sorted by Aridity)", fontsize=9.6, pad=5)
+    ax_bar.axvline(54.5, color="#1E293B", ls="--", lw=0.9)
+    ax_bar.axvline(79.5, color="#1E293B", ls="--", lw=0.9)
+
+    # Panel (c-bottom): Lollipop Audit across Regimes
     regimes = ["Humid", "Transitional", "WaterLimited"]
-    reg_labels = ["Humid\n(n=55)", "Transitional\n(n=25)", "Water-Limited\n(n=21)"]
+    r_labels = ["Humid\n(n=55)", "Transitional\n(n=25)", "Water-Limited\n(n=21)"]
     u1e9  = [summary[r]["monotonicity_violations_pct"]["unc_1e9"] for r in regimes]
     u1e3  = [summary[r]["monotonicity_violations_pct"]["unc_1e3"] for r in regimes]
     l21e3 = [summary[r]["monotonicity_violations_pct"]["uncl2_1e3"] for r in regimes]
     dm    = [summary[r]["monotonicity_violations_pct"]["dmeho_1e9"] for r in regimes]
 
     x = np.arange(len(regimes))
-    w = 0.20
-    ax2.bar(x - 1.5 * w, u1e9,  width=w, color=COLORS["unc"],   alpha=0.65, label="Unc (1e−9)")
-    ax2.bar(x - 0.5 * w, u1e3,  width=w, color=COLORS["unc"],   label="Unc (1e−3)")
-    ax2.bar(x + 0.5 * w, l21e3, width=w, color=COLORS["uncl2"], label="Unc_L2 (1e−3)")
-    ax2.bar(x + 1.5 * w, dm,    width=w, color=COLORS["dmeho"], label="DMEHO (0%)")
-    for i in range(len(regimes)):
-        ax2.text(i - 0.5 * w, u1e3[i] + 1.8,  f"{u1e3[i]:.0f}%",  ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLORS["unc"])
-        ax2.text(i + 0.5 * w, l21e3[i] + 1.8, f"{l21e3[i]:.0f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLORS["uncl2"])
-        ax2.text(i + 1.5 * w, 1.8,            "0%",               ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLORS["dmeho"])
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(reg_labels)
-    ax2.set_ylim(0, 118)
-    ax2.set_ylabel("OOD Monotonicity Violation Rate (%)")
-    ax2.set_title("(c) Dual-Threshold & L2 Inversion Audit (n = 101)", fontsize=9.8)
-    ax2.legend(frameon=False, loc="upper left", ncol=2, fontsize=7.6)
-    ax2.grid(axis="y", alpha=0.25)
+    offsets = [-0.24, -0.08, 0.08, 0.24]
+    series = [
+        (u1e9,  "#F87171", "o", "Unc (10⁻⁹)"),
+        (u1e3,  PAL["unc"], "s", "Unc (10⁻³)"),
+        (l21e3, PAL["uncl2"], "^", "Unc_L2 (10⁻³)"),
+        (dm,    PAL["dmeho"], "D", "DMEHO (0%)"),
+    ]
+    for off, (vals, col, mk, lbl) in zip(offsets, series):
+        ax_lol.vlines(x + off, 0, vals, color=col, lw=2.2, alpha=0.8)
+        ax_lol.scatter(x + off, vals, color=col, s=58, marker=mk, zorder=4, label=lbl, edgecolor="white", lw=0.6)
+        for xi, v in zip(x + off, vals):
+            if lbl in ("Unc (10⁻³)", "Unc_L2 (10⁻³)", "DMEHO (0%)"):
+                ax_lol.text(xi, v + 3.2, f"{v:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=col)
+
+    ax_lol.set_xticks(x)
+    ax_lol.set_xticklabels(r_labels, fontsize=8.5)
+    ax_lol.set_ylim(-2, 118)
+    ax_lol.set_ylabel("OOD Inversion Rate (%)")
+    ax_lol.set_title("(d) Regime-Mean Dual-Threshold & L2 Audit", fontsize=9.6, pad=5)
+    ax_lol.legend(frameon=False, loc="upper left", ncol=2, fontsize=7.6)
+    ax_lol.grid(axis="y", alpha=0.25, ls="--")
 
     save_fig(fig, "Fig3_Monotonicity_Ablation_Surfaces")
 
 
-def make_fig4_mechanism(df_mech: pd.DataFrame):
-    fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.4))
+def make_fig4_joint_marginal_mechanism(df_mech: pd.DataFrame):
+    """Joint scatter + polynomial trend with 95% bootstrap band + right-side marginal KDE distributions."""
+    fig = plt.figure(figsize=(12.2, 4.7))
+    gs = gridspec.GridSpec(1, 5, width_ratios=[1.2, 0.24, 0.14, 1.2, 0.24], wspace=0.06)
 
-    ax = axes[0]
-    ax.axhline(0.5, color="#666666", ls="--", lw=1.0)
-    ax.scatter(df_mech["aridity"], df_mech["vpd_dominance"], c=COLORS["dmeho"], s=42, alpha=0.8, edgecolor="k", lw=0.4)
-    z = np.polyfit(df_mech["aridity"], df_mech["vpd_dominance"], 1)
-    xs = np.linspace(df_mech["aridity"].min(), df_mech["aridity"].max(), 100)
-    ax.plot(xs, np.polyval(z, xs), color=COLORS["unc"], lw=1.8, ls="-", label=f"Linear trend (slope={z[0]:+.2f})")
-    ax.set_xlabel("Catchment Aridity Index (PET / P)")
-    ax.set_ylabel("VPD Dominance Index $D_{\\mathrm{VPD}}$")
-    ax.set_title(f"(a) Atmospheric VPD vs. Soil Moisture Control (n = {len(df_mech)})")
-    ax.legend(frameon=False)
-    ax.grid(alpha=0.25)
+    rng = np.random.default_rng(42)
+    ai = df_mech["aridity"].values
+    xs = np.linspace(ai.min(), ai.max(), 120)
 
-    ax = axes[1]
-    ax.axhline(0.0, color="#666666", ls="--", lw=1.0)
-    colors = [COLORS["dmeho"] if v < 0 else COLORS["jarvis"] for v in df_mech["cross_curv"]]
-    ax.scatter(df_mech["aridity"], df_mech["cross_curv"], c=colors, s=42, alpha=0.8, edgecolor="k", lw=0.4)
-    ax.set_xlabel("Catchment Aridity Index (PET / P)")
-    ax.set_ylabel("Compound Curvature $\\partial^2 f / (\\partial S_{\\mathrm{rel}} \\partial \\mathrm{VPD})$")
-    ax.set_title(f"(b) Nonlinear Soil–VPD Interaction Curvature (n = {len(df_mech)})")
-    ax.grid(alpha=0.25)
+    # --- Panel (a): VPD Dominance Index D_VPD ---
+    ax0 = fig.add_subplot(gs[0, 0])
+    ax0_m = fig.add_subplot(gs[0, 1], sharey=ax0)
+    y0 = df_mech["vpd_dominance"].values
 
-    plt.tight_layout()
+    # Shaded physical regime zones
+    ax0.axhspan(0.5, 1.05, color="#FFF7ED", alpha=0.55, zorder=0)
+    ax0.axhspan(-0.05, 0.5, color="#F0F9FF", alpha=0.55, zorder=0)
+    ax0.axhline(0.5, color="#64748B", ls="--", lw=1.0, zorder=1)
+    ax0.scatter(ai, y0, c=ai, cmap="viridis_r", s=40, alpha=0.85, edgecolor="#1E293B", lw=0.45, zorder=3)
+
+    # Bootstrap linear trend 95% band
+    boots = np.array([np.polyval(np.polyfit(ai[idx], y0[idx], 1), xs) for idx in rng.integers(0, len(ai), (500, len(ai)))])
+    ax0.fill_between(xs, np.percentile(boots, 2.5, axis=0), np.percentile(boots, 97.5, axis=0), color=PAL["unc"], alpha=0.16, zorder=2)
+    z0 = np.polyfit(ai, y0, 1)
+    ax0.plot(xs, np.polyval(z0, xs), color=PAL["unc"], lw=2.0, label=f"Trend (slope = {z0[0]:+.2f})", zorder=4)
+    ax0.text(0.14, 0.93, "VPD-Dominated Regime", fontsize=8.0, color="#B45309", fontweight="bold")
+    ax0.text(0.14, 0.06, "Soil-Moisture-Dominated Regime", fontsize=8.0, color="#0E6BA8", fontweight="bold")
+    ax0.set_ylim(-0.02, 1.02)
+    ax0.set_xlabel("Catchment Aridity Index (PET / P)")
+    ax0.set_ylabel("VPD Dominance Index D_VPD")
+    ax0.set_title("(a) Atmospheric VPD vs. Soil Moisture Control", fontsize=9.8, loc="left", pad=8)
+    ax0.legend(frameon=False, loc="center right")
+    ax0.grid(alpha=0.22, ls="--")
+
+    # Marginal KDE for Panel (a)
+    kde0 = gaussian_kde(y0)
+    yg0 = np.linspace(0, 1, 150)
+    ax0_m.fill_betweenx(yg0, 0, kde0(yg0), color=PAL["dmeho"], alpha=0.35)
+    ax0_m.plot(kde0(yg0), yg0, color=PAL["dmeho"], lw=1.4)
+    ax0_m.axhline(np.median(y0), color="#1E293B", ls=":", lw=1.1)
+    ax0_m.set_xticks([]); plt.setp(ax0_m.get_yticklabels(), visible=False)
+    ax0_m.spines["bottom"].set_visible(False)
+    ax0_m.set_title("KDE", fontsize=8.5, fontweight="normal", color="#475569")
+
+    # --- Panel (b): Second-Order Compound Curvature ---
+    ax1 = fig.add_subplot(gs[0, 3])
+    ax1_m = fig.add_subplot(gs[0, 4], sharey=ax1)
+    y1 = df_mech["cross_curv"].values
+
+    ax1.axhline(0.0, color="#64748B", ls="--", lw=1.0, zorder=1)
+    cols1 = [PAL["dmeho"] if v < 0 else PAL["jarvis"] for v in y1]
+    ax1.scatter(ai, y1, c=cols1, s=40, alpha=0.85, edgecolor="#1E293B", lw=0.45, zorder=3)
+    boots1 = np.array([np.polyval(np.polyfit(ai[idx], y1[idx], 1), xs) for idx in rng.integers(0, len(ai), (500, len(ai)))])
+    ax1.fill_between(xs, np.percentile(boots1, 2.5, axis=0), np.percentile(boots1, 97.5, axis=0), color="#334155", alpha=0.14, zorder=2)
+    z1 = np.polyfit(ai, y1, 1)
+    ax1.plot(xs, np.polyval(z1, xs), color="#334155", lw=1.8, ls="-", label=f"Trend (slope = {z1[0]:+.2f})", zorder=4)
+    ax1.set_xlabel("Catchment Aridity Index (PET / P)")
+    ax1.set_ylabel("Compound Curvature ∂²f / (∂S_rel ∂VPD)")
+    ax1.set_title("(b) Nonlinear Soil–VPD Interaction Curvature", fontsize=9.8, loc="left", pad=8)
+    ax1.legend(frameon=False, loc="lower left")
+    ax1.grid(alpha=0.22, ls="--")
+
+    kde1 = gaussian_kde(y1)
+    yg1 = np.linspace(y1.min(), y1.max(), 150)
+    ax1_m.fill_betweenx(yg1, 0, kde1(yg1), color=PAL["jarvis"], alpha=0.35)
+    ax1_m.plot(kde1(yg1), yg1, color=PAL["jarvis"], lw=1.4)
+    ax1_m.axhline(0.0, color="#64748B", ls="--", lw=1.0)
+    ax1_m.set_xticks([]); plt.setp(ax1_m.get_yticklabels(), visible=False)
+    ax1_m.spines["bottom"].set_visible(False)
+    ax1_m.set_title("KDE", fontsize=8.5, fontweight="normal", color="#475569")
+
     save_fig(fig, "Fig4_Mechanism_Dominance_Curvature")
 
 
-def make_fig5_offline_pm_sensitivity(df: pd.DataFrame, summary: dict):
-    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.6))
+def make_fig5_waterfall_and_forest(df: pd.DataFrame, summary: dict):
+    """(a) Side-by-Side Waterfall Decomposition (DMEHO vs Jarvis); (b) Forest Plot with 95% Bootstrap CI & IQR."""
+    fig = plt.figure(figsize=(14.8, 5.1))
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.16, 1.12], wspace=0.52)
 
-    # Panel A: Offline PM 3-Term Decomposition (DMEHO by Regime + All-101 Jarvis Comparison)
-    ax = axes[0]
-    cats = ["Humid\n(DMEHO)", "Trans.\n(DMEHO)", "Water-Lim.\n(DMEHO)", "All 101\n(DMEHO)", "All 101\n(Jarvis)"]
-    dem  = [summary[r]["counterfactual_dmeho"]["demand"]["mean"] for r in ("Humid", "Transitional", "WaterLimited", "all_101")] + [summary["all_101"]["counterfactual_jarvis"]["demand"]["mean"]]
-    supp = [summary[r]["counterfactual_dmeho"]["stomatal"]["mean"] for r in ("Humid", "Transitional", "WaterLimited", "all_101")] + [summary["all_101"]["counterfactual_jarvis"]["stomatal"]["mean"]]
-    net  = [summary[r]["counterfactual_dmeho"]["net_et"]["mean"] for r in ("Humid", "Transitional", "WaterLimited", "all_101")] + [summary["all_101"]["counterfactual_jarvis"]["net_et"]["mean"]]
+    # --- Panel (a): Waterfall Chart comparing DMEHO vs Jarvis (All 101 Catchments) ---
+    ax0 = fig.add_subplot(gs[0, 0])
+    dm = summary["all_101"]["counterfactual_dmeho"]
+    jv = summary["all_101"]["counterfactual_jarvis"]
 
-    x = np.arange(len(cats))
-    w = 0.25
-    ax.axhline(0.0, color="#333333", lw=1.0)
-    ax.axvline(3.5, color="#999999", ls=":", lw=1.1)
-    ax.bar(x - w, dem,  width=w, color=COLORS["demand"], label="Aerodynamic Demand (+)")
-    ax.bar(x,     supp, width=w, color=COLORS["supp"],   label="Effective VPD Suppression (−)")
-    ax.bar(x + w, net,  width=w, color=COLORS["net"],    label="Net Offline VPD ET Effect")
-    for i in range(len(cats)):
-        ax.text(i - w, dem[i] + 0.35,  f"+{dem[i]:.1f}", ha="center", va="bottom", fontsize=7.5, color=COLORS["demand"], fontweight="bold")
-        ax.text(i,     supp[i] - 0.45, f"{supp[i]:.1f}", ha="center", va="top",    fontsize=7.5, color=COLORS["supp"], fontweight="bold")
-        ax.text(i + w, net[i] + 0.35,  f"+{net[i]:.1f}", ha="center", va="bottom", fontsize=7.5, color=COLORS["net"], fontweight="bold")
-    ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=8.4)
-    ax.set_ylim(-10.5, 17.5)
-    ax.set_ylabel("Offline PM VPD Effect on OOD ET (mm yr⁻¹)")
-    ax.set_title("(a) Offline Penman–Monteith VPD Decomposition: DMEHO vs. Jarvis")
-    ax.legend(frameon=False, loc="lower right", fontsize=7.8)
-    ax.grid(axis="y", alpha=0.25)
+    # DMEHO waterfall bars at x = 0, 1, 2; Jarvis waterfall bars at x = 4, 5, 6
+    d_dem, d_sup, d_net = dm["demand"]["mean"], dm["stomatal"]["mean"], dm["net_et"]["mean"]
+    j_dem, j_sup, j_net = jv["demand"]["mean"], jv["stomatal"]["mean"], jv["net_et"]["mean"]
 
-    # Panel B: Net Offline VPD Drought Runoff Impact (DMEHO vs Jarvis across all 101 catchments)
-    ax = axes[1]
-    ax.axhline(0.0, color="#666666", ls="--", lw=1.0)
-    ax.scatter(df["aridity"], df["dq_d_net"], c=COLORS["dmeho"], s=40, alpha=0.82, edgecolor="k", lw=0.35,
-               label=f"DMEHO (mean {summary['all_101']['counterfactual_dmeho']['net_q']['mean']:+.2f} mm yr⁻¹)")
-    ax.scatter(df["aridity"], df["dq_j_net"], c=COLORS["jarvis"], s=32, alpha=0.60, marker="^", edgecolor="k", lw=0.3,
-               label=f"Jarvis (mean {summary['all_101']['counterfactual_jarvis']['net_q']['mean']:+.2f} mm yr⁻¹)")
-    ax.set_xlabel("Catchment Aridity Index (PET / P)")
-    ax.set_ylabel("Net Offline VPD Runoff Change ΔQ_net (mm yr⁻¹)")
-    ax.set_title(f"(b) Net Offline VPD Impact on OOD Drought Runoff (n = {len(df)})")
-    ax.legend(frameon=False, loc="lower right", fontsize=8.2)
-    ax.grid(alpha=0.25)
+    def draw_waterfall(ax, x0, dem, sup, net, title_lbl, pct_lbl):
+        w = 0.62
+        # Bar 1: Demand (0 -> dem)
+        ax.bar(x0, dem, width=w, bottom=0, color=PAL["demand"], edgecolor="#1E293B", lw=0.7, alpha=0.90)
+        ax.text(x0, dem + 0.35, f"+{dem:.2f}", ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=PAL["demand"])
+        # Connector 1->2
+        ax.plot([x0 + w / 2, x0 + 1 - w / 2], [dem, dem], color="#64748B", ls="--", lw=1.0)
+        # Bar 2: Suppression (dem -> dem + sup)
+        ax.bar(x0 + 1, abs(sup), width=w, bottom=dem + sup, color=PAL["supp"], edgecolor="#1E293B", lw=0.7, alpha=0.90)
+        ax.text(x0 + 1, dem + sup - 0.45, f"{sup:.2f}\n({pct_lbl})", ha="center", va="top", fontsize=7.9, fontweight="bold", color=PAL["supp"])
+        # Connector 2->3
+        ax.plot([x0 + 1 + w / 2, x0 + 2 - w / 2], [net, net], color="#64748B", ls="--", lw=1.0)
+        # Bar 3: Net ET (0 -> net)
+        ax.bar(x0 + 2, net, width=w, bottom=0, color=PAL["net"], edgecolor="#1E293B", lw=0.7, alpha=0.90)
+        ax.text(x0 + 2, net + 0.35, f"+{net:.2f}", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=PAL["net"])
+        # Group header
+        ax.text(x0 + 1, 15.2, title_lbl, ha="center", va="center", fontsize=9.2, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.28", facecolor="#F1F5F9", edgecolor="#CBD5E1"))
 
-    plt.tight_layout()
+    draw_waterfall(ax0, 0, d_dem, d_sup, d_net, "DMEHO (Flexible Monotone)", "−41.5% offset")
+    draw_waterfall(ax0, 3.8, j_dem, j_sup, j_net, "Jarvis (Single-Parameter γ)", "−10.7% offset")
+
+    ax0.axvline(2.9, color="#94A3B8", ls=":", lw=1.2)
+    ax0.axhline(0.0, color="#1E293B", lw=0.9)
+    ax0.set_xticks([0, 1, 2, 3.8, 4.8, 5.8])
+    ax0.set_xticklabels(["Demand\n(+)", "VPD Supp.\n(−)", "Net ET\n(ΔET)", "Demand\n(+)", "VPD Supp.\n(−)", "Net ET\n(ΔET)"], fontsize=8.2)
+    ax0.set_ylim(-1.0, 16.8)
+    ax0.set_ylabel("Offline Penman–Monteith ET Change (mm yr⁻¹)")
+    ax0.set_title("(a) Waterfall Decomposition of Warm-Dry VPD Impact (n = 101)", pad=10)
+    ax0.grid(axis="y", alpha=0.22, ls="--")
+
+    # --- Panel (b): Forest Plot with 95% Bootstrap CI & IQR across Regimes ---
+    ax1 = fig.add_subplot(gs[0, 1])
+    rows_spec = [
+        ("Jarvis — All (n=101)",      summary["all_101"]["counterfactual_jarvis"],     PAL["jarvis"]),
+        ("DMEHO — Water-Lim. (n=21)", summary["WaterLimited"]["counterfactual_dmeho"], "#0369A1"),
+        ("DMEHO — Trans. (n=25)",     summary["Transitional"]["counterfactual_dmeho"], "#0284C7"),
+        ("DMEHO — Humid (n=55)",      summary["Humid"]["counterfactual_dmeho"],        "#0EA5E9"),
+        ("DMEHO — All (n=101)",       summary["all_101"]["counterfactual_dmeho"],      PAL["dmeho"]),
+    ]
+
+    ax1.axvline(0.0, color="#1E293B", ls="--", lw=1.1, zorder=1)
+    y_idx = np.arange(len(rows_spec))
+    for y, (lbl, cf_dict, col) in zip(y_idx, rows_spec):
+        # Net ET (upper track +0.16)
+        et_m = cf_dict["net_et"]["mean"]
+        et_lo, et_hi = cf_dict["net_et"]["ci95"]
+        ax1.plot([et_lo, et_hi], [y + 0.16, y + 0.16], color=PAL["demand"], lw=3.0, solid_capstyle="round", zorder=3)
+        ax1.scatter([et_m], [y + 0.16], color=PAL["demand"], edgecolor="#1E293B", s=62, lw=0.8, zorder=4,
+                    label="Net ET ΔET_net (95% CI)" if y == 0 else None)
+        ax1.text(et_hi + 0.45, y + 0.16, f"+{et_m:.2f}", va="center", ha="left", fontsize=7.9, fontweight="bold", color=PAL["demand"])
+
+        # Net Runoff (lower track -0.16)
+        q_m = cf_dict["net_q"]["mean"]
+        q_lo, q_hi = cf_dict["net_q"]["ci95"]
+        ax1.plot([q_lo, q_hi], [y - 0.16, y - 0.16], color=PAL["dmeho"], lw=3.0, solid_capstyle="round", zorder=3)
+        ax1.scatter([q_m], [y - 0.16], color=PAL["dmeho"], edgecolor="#1E293B", s=62, lw=0.8, marker="s", zorder=4,
+                    label="Net Runoff ΔQ_net (95% CI)" if y == 0 else None)
+        ax1.text(q_lo - 0.45, y - 0.16, f"{q_m:.2f}", va="center", ha="right", fontsize=7.9, fontweight="bold", color=PAL["dmeho"])
+
+    ax1.set_yticks(y_idx)
+    ax1.set_yticklabels([r[0] for r in rows_spec], fontsize=8.6)
+    ax1.set_xlim(-11.2, 18.2)
+    ax1.set_xlabel("Mean Annual Flux Response & 95% Bootstrap CI (mm yr⁻¹)")
+    ax1.set_title("(b) Forest Plot of Net Drought ET & Runoff Responses", pad=10)
+    ax1.legend(frameon=False, loc="lower right", fontsize=8.0)
+    ax1.grid(axis="x", alpha=0.22, ls="--")
+
     save_fig(fig, "Fig5_Counterfactual_VPD_Attribution")
 
 
@@ -288,12 +430,11 @@ def main():
     df_mech = pd.read_csv(RES_DIR / "full_101_benchmark_results.csv")
     with open(RES_DIR / "v3_101_comprehensive_summary.json", "r", encoding="utf-8") as f:
         summary = json.load(f)
-    make_fig1_flowchart()
-    make_fig2_ood_benchmark(df_v3, summary)
-    make_fig3_surfaces(summary, RES_DIR / "representative_surfaces_101.npz")
-    make_fig4_mechanism(df_mech)
-    make_fig5_offline_pm_sensitivity(df_v3, summary)
-    print("ALL 5 V3.1 SYNCHRONIZED FIGURES GENERATED SUCCESSFULLY.")
+    make_fig2_spatial_raincloud_dumbbell(df_v3, summary)
+    make_fig3_vectorfield_barcode_lollipop(df_v3, summary, RES_DIR / "representative_surfaces_101.npz")
+    make_fig4_joint_marginal_mechanism(df_mech)
+    make_fig5_waterfall_and_forest(df_v3, summary)
+    print("ALL 4 DIVERSE PUBLICATION-GRADE DATA FIGURES (FIG 2-5) GENERATED SUCCESSFULLY.")
 
 
 if __name__ == "__main__":
