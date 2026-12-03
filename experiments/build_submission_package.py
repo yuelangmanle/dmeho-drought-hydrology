@@ -975,10 +975,10 @@ def build_suggested_referees_docx():
             "Historic and recent UK hydrological droughts, drought characterization, and water-resources impacts."
         ],
         [
-            "Dr. Doris E. Wendt\n(Research Fellow / Hydrologist)",
-            "School of Geographical Sciences, University of Bristol & British Geological Survey, UK",
-            "doris.wendt@bristol.ac.uk\nORCID: 0000-0003-2315-7871",
-            "UK groundwater droughts, Chalk aquifer dynamics, and CAMELS-GB large-sample hydrology."
+            "Dr. Doris E. Wendt\n(Hydrogeologist, Groundwater Team)",
+            "British Geological Survey (BGS), Nottingham, UK",
+            "dwendt@bgs.ac.uk\nORCID: 0000-0003-2315-7871",
+            "UK groundwater droughts, Chalk aquifer dynamics, and CAMELS-GB v2 large-sample hydrology."
         ],
         [
             "Prof. Dr. Manuela I. Brunner\n(Assistant Professor)",
