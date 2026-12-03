@@ -379,11 +379,19 @@ def append_internal_hyperlink(p, anchor: str, display_text: str, font_size=12, b
 def append_styled_run(p, text: str, font_size=12, bold=False, italic=False):
     if not text:
         return
-    r = p.add_run(text)
-    r.font.name = "Times New Roman"
-    r.font.size = Pt(font_size)
-    r.bold = bold
-    r.italic = italic
+    parts = re.split(r"(<sup>.*?</sup>)", text)
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith("<sup>") and part.endswith("</sup>"):
+            r = p.add_run(part[5:-6])
+            r.font.superscript = True
+        else:
+            r = p.add_run(part)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(font_size)
+        r.bold = bold
+        r.italic = italic
 
 
 # ==============================================================================
@@ -712,7 +720,7 @@ def build_manuscript_docx():
 
     doc = Document()
     set_inter_research_style(doc, double_space=True, restart_line_nums=True)
-    add_running_head_header(doc.sections[0], "Deng: Monotone differentiable drought ET modeling")
+    add_running_head_header(doc.sections[0], "Deng et al.: Monotone differentiable drought ET modeling")
 
     lines = text.splitlines()
     in_lit_cited = False
@@ -859,7 +867,7 @@ def build_cover_letter_docx():
         "1 December 2026",
         "Prof. Mikhail Semenov & Prof. Nils Chr. Stenseth\nCo-Editors-in-Chief, Climate Research\nInter-Research Science Center",
         "Dear Editors-in-Chief,",
-        "Please consider my original Research Article entitled \"Structural Eco-Hydraulic Monotonicity Prevents Physical "
+        "Please consider our original Research Article entitled \"Structural Eco-Hydraulic Monotonicity Prevents Physical "
         "Inversion in Differentiable Drought Evapotranspiration and Runoff Modeling Across Great Britain\" for publication "
         "in *Climate Research*.",
         "Evaluating the complete cohort of 101 near-natural UK Benchmark Network catchments from CAMELS-GB (HY1986–HY2015) "
@@ -879,10 +887,10 @@ def build_cover_letter_docx():
         "($41.5\\%$ vs. $10.7\\%$ buffering) that motivates flux-tower constraints.",
         "I confirm that this manuscript is original, has not been published previously, and is not under consideration by any "
         "other journal. There are no competing financial or non-financial interests.",
-        "Yours sincerely,\n\nZijie Deng\n"
+        "Yours sincerely,\n\nZijie Deng (on behalf of all co-authors: Zijie Deng, Jiyang Yu, and Zhenyu Liao)\n"
         "Jiangxi Provincial Key Laboratory of Water Resources Allocation and Efficient Utilization\n"
         "Jiangxi University of Water Resources and Electric Power, Nanchang 330099, China\n"
-        "E-mail: 3335196397vip@gmail.com",
+        "E-mail: 3335196397vip@gmail.com | ORCID: 0009-0002-4824-9764",
     ]:
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(8)
