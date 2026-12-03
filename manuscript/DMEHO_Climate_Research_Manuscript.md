@@ -165,7 +165,7 @@ Across the complete cohort of 101 near-natural UK Benchmark Network catchments (
 
 ## ACKNOWLEDGEMENTS
 
-**Data and Code Availability**: The CAMELS-GB dataset is openly available from the UK Centre for Ecology & Hydrology Environmental Information Data Centre (Coxon et al. 2020; https://doi.org/10.5285/8344e4f3-d2ea-44f5-8afa-86d2987543a9). All native C99 exact-adjoint and GRU kernels, Python modules, automated tests, full 101-catchment benchmark and audit scripts, figure scripts, and complete output tables will be archived in a permanent public GitHub release with a Zenodo DOI upon final submission (DOI link to be inserted prior to submission).
+**Data and Code Availability**: The CAMELS-GB dataset is openly available from the UK Centre for Ecology & Hydrology Environmental Information Data Centre (Coxon et al. 2020; https://doi.org/10.5285/8344e4f3-d2ea-44f5-8afa-86d2987543a9). All native C99 exact-adjoint and GRU kernels, Python modules, automated tests, full 101-catchment benchmark scripts, figure scripts, and complete output tables are permanently archived on Zenodo (https://doi.org/10.5281/zenodo.24769085).
 
 **Funding**: This work received no external commercial funding.
 

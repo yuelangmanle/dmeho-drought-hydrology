@@ -70,6 +70,10 @@ python experiments/generate_fig1_vector.py
 python experiments/generate_figures.py
 ```
 
+## Archive & Citation
+
+Permanent code and benchmark release archive: https://doi.org/10.5281/zenodo.24769085
+
 ## License
 
 This project is released under the MIT License (see `LICENSE`).
