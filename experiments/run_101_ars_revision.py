@@ -1,14 +1,14 @@
 """
-ARS Revision Full Benchmark across ALL 101 Near-Natural UK Benchmark Network Catchments
+Full 101-catchment benchmark utilities for near-natural UK Benchmark Network catchments.
 (CAMELS-GB, exact hydrological years HY1986-HY2015: 1985-10-01 to 2015-09-30, 10,957 days).
 
-Directly resolves every Fatal & Major ARS Adversarial Review comment:
+Implements unified preprocessing, multi-start calibration, and evaluation routines:
   1. Full cohort: ALL 101 near-natural UK benchmark catchments (eliminates sampling bias).
   2. Multi-start optimization (3 seeds selected strictly on TRAINING MSE — zero OOD leakage)
      for DMEHO, UnconstrainedDiff, and GRUBaseline (eliminates bimodal local optima).
   3. Modern recurrent neural baseline: Real Gated Recurrent Unit (GRU, H=8, exact BPTT)
      replacing strawman Ridge regression.
-  4. Same-day post-infiltration moisture S1/S_max before ET (addresses Reviewer #1).
+  4. Same-day post-infiltration relative moisture S1/S_max prior to ET.
   5. Thermodynamically coupled Penman-Monteith VPD counterfactual decomposition:
        - Demand Amplification (dET_demand >= 0)
        - Stomatal Closure Suppression (dET_stomatal <= 0)
@@ -425,7 +425,7 @@ def main():
     }
     with open(out_dir / "full_101_statistical_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
-    print("\n=== FULL 101-CATCHMENT ARS REVISION SUMMARY ===", flush=True)
+    print("\n=== FULL 101-CATCHMENT BENCHMARK SUMMARY ===", flush=True)
     print(json.dumps(summary, indent=2), flush=True)
 
 

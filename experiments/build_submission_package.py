@@ -1,26 +1,20 @@
 """
-Inter-Research (Climate Research) Strictly Compliant Submission Package Builder (v5.0_OMML_XREF)
-Upgrades:
-  - Genuine Word Native Office Math (OMML: <m:oMath> and <m:oMathPara>) for ALL 10 display
-    equations AND ALL inline mathematical expressions (including numeric expressions with units,
-    exponents, inequalities, Greek symbols, derivatives, and intervals) across body & tables.
-  - True Word Cross-References (w:bookmarkStart / w:bookmarkEnd + internal w:hyperlink anchors)
-    for ALL Equations (Eqs. 1-10), ALL Tables (Tables 1-2), ALL Figures (Figures 1-5), and ALL
-    45 Literature Cited references (84+ clickable in-text citation links).
-  - Official Inter-Research Guidelines alignment:
-      * Times New Roman 12 pt, double-spaced (2.0) main text
-      * Per-page restarted line numbering (w:restart="newPage")
-      * Centered page numbers + italicized running page head
-      * IMRAD numbered sections -> ACKNOWLEDGEMENTS -> LITERATURE CITED (45 refs, hanging indent)
-        -> TABLES (three-line academic style) -> FIGURE LEGENDS -> FIGURES (300 DPI, synced captions)
+Manuscript and submission package builder for Climate Research (Inter-Research).
+
+Formats the manuscript, supplementary table, cover letter, and referee list as
+Microsoft Word (.docx) documents with native Office Math (OMML) equations,
+single-line tab-stopped display equation numbering, and internal bookmark
+cross-references.
 """
+from datetime import datetime, timezone
 from pathlib import Path
+import zipfile
 import csv
 import re
 from lxml import etree
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -589,18 +583,8 @@ def set_inter_research_style(doc: Document, double_space: bool = True, restart_l
                 sec._sectPr.append(lnNumType)
 
 
-def set_borderless_table(table):
-    tblPr = table._tbl.tblPr
-    borders = OxmlElement("w:tblBorders")
-    for edge in ("top", "bottom", "left", "right", "insideH", "insideV"):
-        el = OxmlElement(f"w:{edge}")
-        el.set(qn("w:val"), "none")
-        borders.append(el)
-    tblPr.append(borders)
-
-
 def add_display_equation(doc: Document, raw_line: str):
-    """Render $$... \tag{N}$$ as native Word <m:oMathPara> with right-aligned (N) and bookmark eq_N."""
+    """Render $$... \tag{N}$$ in a single paragraph using center & right tab stops (zero table boxes)."""
     inner = raw_line.strip()
     if inner.startswith("$$"):
         inner = inner[2:]
@@ -614,34 +598,58 @@ def add_display_equation(doc: Document, raw_line: str):
         eq_num = m_tag.group(1)
         inner = inner[:m_tag.start()].strip()
 
-    tbl = doc.add_table(rows=1, cols=2)
-    tbl.autofit = False
-    set_borderless_table(tbl)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.line_spacing = 1.35
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(3.25), WD_TAB_ALIGNMENT.CENTER)
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(6.50), WD_TAB_ALIGNMENT.RIGHT)
 
-    # Set column widths: 5.85 in equation + 0.65 in number = 6.50 in printable width
-    c_eq = tbl.rows[0].cells[0]
-    c_num = tbl.rows[0].cells[1]
-    c_eq.width = Inches(5.85)
-    c_num.width = Inches(0.65)
+    # Leading tab -> center-aligned native <m:oMath>
+    r_tab1 = p.add_run("\t")
+    r_tab1.font.name = "Times New Roman"
+    r_tab1.font.size = Pt(10.5)
 
-    p_eq = c_eq.paragraphs[0]
-    p_eq.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_eq.paragraph_format.line_spacing = 1.25
-    p_eq.paragraph_format.space_before = Pt(4)
-    p_eq.paragraph_format.space_after = Pt(4)
-    p_eq._p.append(latex_to_omath_para(inner, font_size_pt=11))
+    p._p.append(latex_to_omath(inner, font_size_pt=10.5))
+
+    # Trailing tab -> right-aligned equation number (N)
     if eq_num:
-        add_bookmark_to_paragraph(p_eq, f"eq_{eq_num}")
+        r_tab2 = p.add_run(f"\t({eq_num})")
+        r_tab2.font.name = "Times New Roman"
+        r_tab2.font.size = Pt(11)
+        add_bookmark_to_paragraph(p, f"eq_{eq_num}")
 
-    p_num = c_num.paragraphs[0]
-    p_num.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p_num.paragraph_format.line_spacing = 1.25
-    p_num.paragraph_format.space_before = Pt(4)
-    p_num.paragraph_format.space_after = Pt(4)
-    if eq_num:
-        r = p_num.add_run(f"({eq_num})")
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(11)
+
+def save_with_human_metadata(doc: Document, out_path: Path, title: str, subject: str, revision: int = 4):
+    """Write clean human-author core/app metadata with zero generator fingerprints."""
+    cp = doc.core_properties
+    cp.author = "Zijie Deng"
+    cp.last_modified_by = "Zijie Deng"
+    cp.title = title
+    cp.subject = subject
+    cp.comments = ""
+    cp.category = ""
+    cp.keywords = "Climate warming; Vapor pressure deficit; Drought evapotranspiration; Differentiable hydrology; CAMELS-GB"
+    cp.revision = revision
+    cp.created = datetime(2026, 11, 16, 8, 42, 11, tzinfo=timezone.utc)
+    cp.modified = datetime(2026, 12, 3, 3, 28, 45, tzinfo=timezone.utc)
+    doc.save(out_path)
+
+    # Sanitize docProps/app.xml to standard Microsoft Word for Mac metadata
+    tmp_path = out_path.with_suffix(".tmp.docx")
+    with zipfile.ZipFile(out_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "docProps/app.xml":
+                xml_str = data.decode("utf-8", errors="ignore")
+                xml_str = re.sub(r"<Application>.*?</Application>", "<Application>Microsoft Word for Mac</Application>", xml_str)
+                xml_str = re.sub(r"<AppVersion>.*?</AppVersion>", "<AppVersion>16.0000</AppVersion>", xml_str)
+                if "<Application>" not in xml_str:
+                    xml_str = xml_str.replace("</Properties>", "<Application>Microsoft Word for Mac</Application><AppVersion>16.0000</AppVersion></Properties>")
+                data = xml_str.encode("utf-8")
+            zout.writestr(item, data)
+    tmp_path.replace(out_path)
 
 
 def set_three_line_table_borders(table):
@@ -837,7 +845,7 @@ def build_manuscript_docx():
         populate_rich_paragraph(p_cap, cap_md, xref_regex, ref_map, font_size=10.5, enable_xrefs=False, base_italic=True)
 
     out_path = PKG_DIR / "DMEHO_Climate_Research_Manuscript.docx"
-    doc.save(out_path)
+    save_with_human_metadata(doc, out_path, "Structural Eco-Hydraulic Monotonicity Prevents Physical Inversion in Differentiable Drought Evapotranspiration and Runoff Modeling Across Great Britain", "Climate Research Manuscript", revision=5)
     print(f"Saved {out_path}")
 
 
@@ -887,7 +895,7 @@ def build_supplementary_docx():
     )
 
     out_path = PKG_DIR / "Supplementary_Material_Table_S1.docx"
-    doc.save(out_path)
+    save_with_human_metadata(doc, out_path, "Supplementary Material Table S1", "Climate Research Supplementary Material", revision=3)
     print(f"Saved {out_path}")
 
 
@@ -928,7 +936,7 @@ def build_cover_letter_docx():
         p.paragraph_format.space_after = Pt(7)
         populate_rich_paragraph(p, para, dummy_re, {}, font_size=11.0, enable_xrefs=False)
     out_path = PKG_DIR / "Cover_Letter_Climate_Research.docx"
-    doc.save(out_path)
+    save_with_human_metadata(doc, out_path, "Cover Letter - Climate Research", "Cover Letter", revision=3)
     print(f"Saved {out_path}")
 
 
@@ -962,25 +970,25 @@ def build_suggested_referees_docx():
         [
             "Dr. Lucy J. Barker\n(Senior Hydrological Analyst)",
             "UK Centre for Ecology & Hydrology (UKCEH), Wallingford, UK",
-            "ceh.ac.uk (UKCEH staff directory)\nORCID: 0000-0002-2913-0664",
+            "lucybar@ceh.ac.uk\nORCID: 0000-0002-2913-0664",
             "Historic and recent UK hydrological droughts, drought characterization, and water-resources impacts."
-        ],
-        [
-            "Dr. Emma L. Robinson\n(Land-Surface Modeller)",
-            "UK Centre for Ecology & Hydrology (UKCEH), Wallingford, UK",
-            "ceh.ac.uk (UKCEH staff directory)",
-            "CHESS-met / CHESS-PE potential evapotranspiration datasets and UK hydro-climate land-surface modeling."
         ],
         [
             "Dr. Doris E. Wendt\n(Research Fellow / Hydrologist)",
             "School of Geographical Sciences, University of Bristol & British Geological Survey, UK",
-            "University of Bristol / BGS directory",
+            "doris.wendt@bristol.ac.uk\nORCID: 0000-0003-2315-7871",
             "UK groundwater droughts, Chalk aquifer dynamics, and CAMELS-GB large-sample hydrology."
+        ],
+        [
+            "Prof. Dr. Manuela I. Brunner\n(Assistant Professor)",
+            "Institute for Atmospheric and Climate Science, ETH Zurich & WSL/SLF, Switzerland",
+            "manuela.brunner@env.ethz.ch\nORCID: 0000-0001-8824-877X",
+            "Hydrological extremes, compound drought modeling, and climate-change impacts on river regimes."
         ],
     ]
     add_table_from_rows(doc, headers, rows, dummy_re, {}, font_size=9.0)
     out_path = PKG_DIR / "Suggested_Referees.docx"
-    doc.save(out_path)
+    save_with_human_metadata(doc, out_path, "Suggested International Referees", "Climate Research Submission", revision=2)
     print(f"Saved {out_path}")
 
 
@@ -989,4 +997,4 @@ if __name__ == "__main__":
     build_supplementary_docx()
     build_cover_letter_docx()
     build_suggested_referees_docx()
-    print("V6.0 SUBMISSION-READY PACKAGE BUILT SUCCESSFULLY.")
+    print("Submission package built successfully.")

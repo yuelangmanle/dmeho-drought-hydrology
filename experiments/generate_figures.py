@@ -1,6 +1,5 @@
 """
-Publication-Grade Diverse Figures Generator (Nature / WRR / HESS Aesthetic, 300 DPI PNG + PDF)
-Aligned with scientific-figure-workflow & v4.0_LAUNCH manuscript (n = 101 CAMELS-GB Catchments).
+Figure generation script for the 101-catchment CAMELS-GB drought benchmark (300 DPI PNG and vector PDF).
 
 Visual diversity across all 4 data figures (zero repetitive bar/box clones):
   - Fig 2: (a) True UK Geographic Map of 101 Catchments (lon/lat, colored by AI, sized by inversion)
@@ -30,7 +29,7 @@ FIG_DIR = ROOT / "figures"
 FIG_DIR.mkdir(exist_ok=True)
 TOPO_CSV = Path("/Users/yueliangmanle/Desktop/论文10.19/data/camels_gb/data/CAMELS_GB_topographic_attributes.csv")
 
-# Nature / WRR editorial typography & muted colorblind-safe palette
+# Publication typography and colorblind-safe palette
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
     "font.size": 9.5,
@@ -71,7 +70,7 @@ def save_fig(fig, name: str):
 
 
 def make_fig2_spatial_raincloud_dumbbell(df: pd.DataFrame, summary: dict):
-    """3-panel Nature-style composite: UK Spatial Map + Raincloud KGE + Water-Limited Dumbbell ET."""
+    """Three-panel composite: UK catchment map, OOD KGE distributions, and water-limited ET error comparison."""
     topo = pd.read_csv(TOPO_CSV)[["gauge_id", "gauge_lat", "gauge_lon"]]
     topo["gauge_id"] = topo["gauge_id"].astype(str)
     dfm = df.copy()
@@ -222,6 +221,7 @@ def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf
     ax0.set_title(rf"(a) UnconstrainedDiff (Gauge {best_id})" + "\n" + r"Arrows Show $\nabla f_\theta$ (100% Inverted)", pad=7)
     ax0.set_xlabel(r"Relative Root-Zone Moisture $S_{\mathrm{rel}}$")
     ax0.set_ylabel("Vapor Pressure Deficit VPD (kPa)")
+    ax0.text(0.04, 0.96, r"$\partial f_\theta / \partial S_{\mathrm{rel}} < 0$ (inverted)", transform=ax0.transAxes, va="top", ha="left", fontsize=8.0, fontweight="bold", color="#991B1B", bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#FCA5A5", alpha=0.92))
 
     # Panel (b): DMEHO + Teal/Navy Quiver Arrows
     cf = ax1.contourf(S, V, Z_dm, levels=levels, cmap=cmap, alpha=0.92)
@@ -231,6 +231,7 @@ def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf
                color="#0F172A", scale=14, width=0.007, headwidth=3.8, alpha=0.88)
     ax1.set_title(rf"(b) DMEHO (Gauge {best_id})" + "\n" + r"Strictly Monotone $\nabla f_\theta$ (0% Inversion)", pad=7)
     ax1.set_xlabel(r"Relative Root-Zone Moisture $S_{\mathrm{rel}}$")
+    ax1.text(0.04, 0.96, r"$\partial f_\theta / \partial S_{\mathrm{rel}} > 0$ (monotone)", transform=ax1.transAxes, va="top", ha="left", fontsize=8.0, fontweight="bold", color="#0F172A", bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#93C5FD", alpha=0.92))
 
     cbar = fig.colorbar(cf, cax=cax)
     cbar.set_label(r"Effective ET Efficiency $f_\theta(S_{\mathrm{rel}}, \mathrm{VPD})$", fontsize=9.0)
@@ -450,7 +451,7 @@ def main():
     make_fig3_vectorfield_barcode_lollipop(df_v3, summary, RES_DIR / "representative_surfaces_101.npz")
     make_fig4_joint_marginal_mechanism(df_mech)
     make_fig5_waterfall_and_forest(df_v3, summary)
-    print("ALL 4 DIVERSE PUBLICATION-GRADE DATA FIGURES (FIG 2-5) GENERATED SUCCESSFULLY.")
+    print("Generated Figures 2-5 successfully.")
 
 
 if __name__ == "__main__":

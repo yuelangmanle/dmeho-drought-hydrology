@@ -1,26 +1,75 @@
-# DMEHO: Differentiable Monotone Eco-Hydraulic Operator
+# DMEHO: Differentiable Monotone Eco-Hydraulic Hydrology
 
-Official reproducible code, benchmark datasets configuration, figures, and manuscript repository for:
+Source code, native C99 exact-adjoint kernels, benchmark scripts, and figure reproduction workflows for:
 
-> **Structurally Monotone Differentiable Eco-Hydraulic Modeling Prevents Physical Inversion and Improves Out-of-Distribution Drought Runoff Prediction** (Target Journal: *Climate Research*, Inter-Research)
+> Deng Z, Yu J, Liao Z. *Structural Eco-Hydraulic Monotonicity Prevents Physical Inversion in Differentiable Drought Evapotranspiration and Runoff Modeling Across Great Britain*.
+
+## Overview
+
+When differentiable neural–physics hydrological models are calibrated against daily streamflow alone, unconstrained stress functions can fit historical hydrographs while violating basic eco-hydraulic monotonicity during unseen warm-dry droughts. This repository implements a sign-constrained monotone effective evapotranspiration efficiency operator (DMEHO) inside a strictly mass-conserving three-store daily hydrological model, calibrated via exact discrete-adjoint backpropagation across 101 near-natural UK Benchmark Network catchments from CAMELS-GB (HY1986–HY2015).
+
+The benchmark compares six models under identical 3-seed multi-start L-BFGS-B optimization (`ClassicSoil`, `Jarvis`, `UnconstrainedDiff`, 100-fold L2-regularized `Unc_L2`, `DMEHO`, and exact-BPTT `GRU`) and evaluates offline FAO-56 Penman–Monteith vapor pressure deficit (VPD) sensitivity across humid, transitional, and water-limited regimes.
 
 ## Repository Structure
 
-- `src/dmeho/` — Core DMEHO package (three-store mass-conserving ODE with exact discrete-adjoint backpropagation, structurally monotone eco-hydraulic operator with analytical first- and second-order sensitivities, fair baselines & unconstrained ablation, and CAMELS-GB / Caravan data loaders).
-- `tests/test_dmeho_core.py` — Automated physics-gate verification suite (mass balance $< 10^{-8}\,\mathrm{mm}$, structural monotonicity across 5,000 grid points, exact adjoint gradient check $< 10^{-5}$, and OOD split zero-leakage).
-- `experiments/` — Reproducible scripts for the 40-catchment CAMELS-GB benchmark (`run_full_benchmark.py`), high-VPD & multi-seed robustness checks (`run_robustness_checks.py`), 300-DPI vector figure generation (`generate_figures.py`), and submission Word packaging (`build_submission_package.py`).
-- `results/` — Benchmark CSVs, Wilcoxon statistical summaries, robustness checks, and saved 2D stress surfaces.
-- `figures/` — Publication-ready 300-DPI PNG and vector PDF figures (`Fig1`–`Fig5`).
-- `manuscript/` & `submission_package/` — Complete English manuscript (Markdown & formatted `.docx`), Supplementary Table S1, Cover Letter, and Suggested Referees.
+```text
+.
+├── src/dmeho/
+│   ├── _fast_kernel.c               # C99 exact discrete-adjoint & GRU BPTT kernels
+│   ├── camels_gb.py                 # CAMELS-GB loader and near-natural catchment screening
+│   ├── data.py                      # Warm-dry out-of-distribution (OOD) holdout split
+│   ├── physics.py                   # FAO-56 VPD and Penman-Monteith sensitivity kernel
+│   ├── operator.py                  # Monotone and unconstrained eco-hydraulic operators
+│   ├── model.py                     # Three-store daily water-balance model interface
+│   ├── baselines.py                 # ClassicSoil, Jarvis, and GRU baseline wrappers
+│   └── metrics.py                   # KGE, NSE, MAE, and water-balance diagnostics
+├── experiments/
+│   ├── run_v3_comprehensive_audit.py # Full 101-catchment benchmark & statistical tests
+│   ├── run_101_ars_revision.py       # Shared multi-start calibration & summary helpers
+│   ├── generate_fig1_vector.py       # Vector conceptual schematic (Figure 1)
+│   ├── generate_figures.py           # Benchmark and attribution figures (Figures 2-5)
+│   └── build_submission_package.py   # Manuscript & supplementary .docx builder
+├── results/                          # Aggregated 101-catchment CSV/JSON benchmark outputs
+├── figures/                          # 300 DPI PNG and vector PDF/SVG figures
+├── tests/                            # Unit and finite-difference gradient checks
+└── requirements.txt
+```
 
-## Quick Reproduction
+## Quickstart
+
+### 1. Environment and C99 Kernel Compilation
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python tests/test_dmeho_core.py
-python experiments/run_full_benchmark.py
-python experiments/run_robustness_checks.py
+
+# macOS (Apple Silicon / x86_64)
+cc -O3 -shared -fPIC src/dmeho/_fast_kernel.c -o src/dmeho/_fast_kernel.dylib -lm
+
+# Linux
+gcc -O3 -shared -fPIC src/dmeho/_fast_kernel.c -o src/dmeho/_fast_kernel.so -lm
+```
+
+### 2. Data Acquisition
+
+Download the open-access CAMELS-GB dataset from the UK Centre for Ecology & Hydrology Environmental Information Data Centre:
+- Coxon G, Addor N, Bloomfield JP, Freer J et al. (2020) *CAMELS-GB: hydrometeorological time series and landscape attributes for 671 catchments in Great Britain*. Earth Syst Sci Data 12:2459–2483. https://doi.org/10.5285/8344e4f3-d2ea-44f5-8afa-86d2987543a9
+
+### 3. Reproducing Benchmarks and Figures
+
+```bash
+# Run finite-difference gradient and mass-balance tests
+pytest tests/
+
+# Run the 101-catchment OOD benchmark and statistical summary
+python experiments/run_v3_comprehensive_audit.py
+
+# Generate Figures 1-5
+python experiments/generate_fig1_vector.py
 python experiments/generate_figures.py
 ```
+
+## Contact
+
+Zijie Deng — Jiangxi Provincial Key Laboratory of Water Resources Allocation and Efficient Utilization, Jiangxi University of Water Resources and Electric Power, Nanchang 330099, China (`3335196397vip@gmail.com`).

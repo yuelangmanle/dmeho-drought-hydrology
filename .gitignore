@@ -35,3 +35,7 @@ data/interim/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+开发书.md
+进度书.md
+*.dylib
+*.so

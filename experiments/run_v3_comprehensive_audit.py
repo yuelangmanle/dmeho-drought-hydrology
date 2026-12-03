@@ -1,5 +1,5 @@
 """
-ARS Round 3 (v3.0) Comprehensive Quantitative Audit across ALL 101 Near-Natural CAMELS-GB Catchments:
+Comprehensive 101-catchment out-of-distribution drought benchmark across near-natural CAMELS-GB catchments.
   1. OOD 5-year climate anomalies (Delta T, Delta VPD, Delta P, top drought years).
   2. Equal 3-seed GRUBaseline (seeds 7, 42, 99) eliminating 2-seed vs 3-seed asymmetry.
   3. Regularized UnconstrainedDiff ablation (L2 = 1e-2) + dual monotonicity violation thresholds (1e-9 and 1e-3).
@@ -359,7 +359,7 @@ def main():
                     "dmeho_win_pct": round(float(np.mean(d_et_err < m_et_err) * 100), 1),
                 }
 
-        # High-VPD MAE (all regimes transparently)
+        # High-VPD drought-day MAE across climatic regimes
         s_hv = np.array([r["mae_hivpd_soil"] for r in sub])
         d_hv = np.array([r["mae_hivpd_dmeho"] for r in sub])
         _, p_hv2 = wilcoxon(s_hv, d_hv, alternative="two-sided")
