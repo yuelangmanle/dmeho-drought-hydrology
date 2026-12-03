@@ -85,8 +85,23 @@ def make_fig2_spatial_raincloud_dumbbell(df: pd.DataFrame, summary: dict):
     ax0 = fig.add_subplot(gs[0, 0])
     ax0.set_facecolor("#F4F8FB")
     # Approximate clean GB coastline outline for spatial context
-    gb_lon = [-5.7, -5.0, -4.2, -3.1, -2.0, -1.0, 0.2, 1.4, 1.7, 1.2, 0.3, -0.3, -1.1, -1.7, -2.0, -3.1, -3.0, -4.5, -5.8, -5.3, -4.8, -5.0, -3.6, -4.8, -5.2, -4.2, -5.7]
-    gb_lat = [50.1, 50.3, 50.4, 50.7, 50.6, 50.8, 50.8, 51.4, 52.5, 53.0, 53.6, 54.5, 55.6, 56.0, 57.6, 57.7, 58.6, 58.5, 57.8, 56.8, 55.5, 54.6, 54.0, 53.2, 51.8, 51.1, 50.1]
+    # Detailed ~70-vertex Great Britain mainland coastline (Land's End -> South Coast -> East Anglia -> Scotland -> Wales)
+    gb_lon = [
+        -5.71, -5.20, -4.75, -4.15, -3.55, -3.10, -2.45, -1.95, -1.30, -0.80, -0.15,  0.30,  0.95,  1.42,  1.38,
+         0.85,  1.15,  1.72,  1.65,  1.15,  0.50,  0.15,  0.32,  0.10, -0.15, -0.55, -1.10, -1.40, -1.55, -1.80,
+        -2.10, -2.60, -3.10, -2.65, -2.10, -1.78, -2.05, -2.65, -3.45, -4.05, -3.70, -3.10, -3.08, -3.50, -4.20,
+        -4.95, -5.15, -5.35, -5.85, -5.75, -5.35, -5.65, -5.55, -5.15, -4.85, -4.65, -4.95, -5.10, -4.80, -4.30,
+        -3.55, -3.50, -3.20, -3.05, -3.35, -4.05, -4.65, -4.35, -4.10, -4.85, -5.30, -5.05, -4.20, -3.55, -3.10,
+        -3.65, -4.25, -4.60, -5.20, -5.71
+    ]
+    gb_lat = [
+        50.07, 49.96, 50.25, 50.36, 50.55, 50.68, 50.52, 50.68, 50.78, 50.76, 50.82, 50.77, 51.07, 51.14, 51.38,
+        51.48, 51.78, 52.48, 52.78, 52.96, 52.95, 52.82, 53.15, 53.55, 53.75, 54.10, 54.55, 54.85, 55.25, 55.65,
+        55.90, 56.02, 56.00, 56.25, 56.65, 57.50, 57.70, 57.68, 57.62, 57.55, 57.85, 58.35, 58.65, 58.60, 58.55,
+        58.60, 58.35, 57.90, 57.55, 57.05, 56.55, 56.10, 55.45, 55.65, 55.35, 54.85, 54.65, 54.88, 54.62, 54.85,
+        54.95, 54.55, 54.15, 53.75, 53.38, 53.30, 53.25, 52.85, 52.45, 52.08, 51.85, 51.62, 51.65, 51.45, 51.35,
+        51.22, 51.18, 50.80, 50.30, 50.07
+    ]
     ax0.fill(gb_lon, gb_lat, color="#EAEFF2", edgecolor="#94A3B8", lw=0.9, zorder=1)
 
     sc = ax0.scatter(
@@ -103,8 +118,8 @@ def make_fig2_spatial_raincloud_dumbbell(df: pd.DataFrame, summary: dict):
     ax0.set_ylabel("Latitude (°N)")
     ax0.set_title("(a) 101 UK Benchmark Catchments\n(Color: Aridity; Size: Unc. Inversion)", pad=8)
     ax0.grid(alpha=0.25, ls="--", zorder=0)
-    ax0.text(-6.4, 50.0, "Humid West\n(n=55)", fontsize=7.6, color="#475569", fontweight="bold")
-    ax0.text(-0.6, 51.0, "Drier SE\nChalk (n=21)", fontsize=7.6, color="#991B1B", fontweight="bold")
+    ax0.text(-6.55, 51.15, "Humid West\n($n = 55$)", fontsize=7.6, color="#334155", fontweight="bold")
+    ax0.text(0.55, 50.05, "Water-Limited\nSE ($n = 21$)", fontsize=7.5, color="#991B1B", fontweight="bold", ha="center")
 
     # --- Panel (b): Raincloud Plot (Half-violin + Jitter + Median/IQR) of OOD KGE ---
     ax1 = fig.add_subplot(gs[0, 1])
@@ -161,13 +176,13 @@ def make_fig2_spatial_raincloud_dumbbell(df: pd.DataFrame, summary: dict):
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(phys_names, fontsize=8.8)
     ax2.set_xlim(-3, 36.5)
-    ax2.set_xlabel("OOD Water-Balance ET Error vs. (P − Q_obs) [mm yr⁻¹]")
+    ax2.set_xlabel(r"OOD Water-Balance ET Error vs. $(P - Q_{\mathrm{obs}})$ [$\mathrm{mm\,yr^{-1}}$]")
     ax2.set_title("(c) Water-Limited Regime (n = 21)\nET MAE (●) & Signed Bias (◇)", pad=8)
     ax2.grid(axis="x", alpha=0.25, ls="--")
     # Custom clean legend
     h_mae = plt.Line2D([], [], marker="o", color="w", markerfacecolor="#334155", markersize=7, label="ET MAE")
     h_bias = plt.Line2D([], [], marker="D", color="w", markeredgecolor="#334155", markerfacecolor="w", markeredgewidth=1.6, markersize=6, label="Signed Bias")
-    ax2.legend(handles=[h_mae, h_bias], frameon=False, loc="upper left", fontsize=8.0)
+    ax2.legend(handles=[h_mae, h_bias], frameon=True, facecolor="white", framealpha=0.92, edgecolor="#E2E8F0", loc="center left", bbox_to_anchor=(0.02, 0.62), fontsize=8.0)
 
     save_fig(fig, "Fig2_OOD_KGE_Aridity_Regimes")
 
@@ -176,7 +191,7 @@ def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf
     """(a,b) Response Surfaces + Analytical Gradient Quiver Arrows; (c) 101-Catchment Barcode + Lollipop Audit."""
     data = np.load(surf_path)
     S, V = data["S_mesh"], data["V_mesh"]
-    best_id = "36003" if "36003_dmeho" in data else "54034"
+    best_id = "54034"
     Z_unc = data[f"{best_id}_unc"]
     Z_dm  = data[f"{best_id}_dmeho"]
 
@@ -204,8 +219,8 @@ def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf
     mag_u = np.hypot(dS_u[sl, sl], dV_u[sl, sl]) + 1e-8
     ax0.quiver(S[sl, sl], V[sl, sl], dS_u[sl, sl] / mag_u, dV_u[sl, sl] / mag_u,
                color="#991B1B", scale=14, width=0.007, headwidth=3.8, alpha=0.9)
-    ax0.set_title(f"(a) UnconstrainedDiff (Gauge {best_id})\nArrows Show Gradient ∇f (Inverted)", pad=7)
-    ax0.set_xlabel("Relative Root-Zone Moisture S_rel")
+    ax0.set_title(rf"(a) UnconstrainedDiff (Gauge {best_id})" + "\n" + r"Arrows Show $\nabla f_\theta$ (100% Inverted)", pad=7)
+    ax0.set_xlabel(r"Relative Root-Zone Moisture $S_{\mathrm{rel}}$")
     ax0.set_ylabel("Vapor Pressure Deficit VPD (kPa)")
 
     # Panel (b): DMEHO + Teal/Navy Quiver Arrows
@@ -214,18 +229,18 @@ def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf
     mag_d = np.hypot(dS_d[sl, sl], dV_d[sl, sl]) + 1e-8
     ax1.quiver(S[sl, sl], V[sl, sl], dS_d[sl, sl] / mag_d, dV_d[sl, sl] / mag_d,
                color="#0F172A", scale=14, width=0.007, headwidth=3.8, alpha=0.88)
-    ax1.set_title(f"(b) DMEHO (Gauge {best_id})\nStrictly Monotone ∇f (0% Inversion)", pad=7)
-    ax1.set_xlabel("Relative Root-Zone Moisture S_rel")
+    ax1.set_title(rf"(b) DMEHO (Gauge {best_id})" + "\n" + r"Strictly Monotone $\nabla f_\theta$ (0% Inversion)", pad=7)
+    ax1.set_xlabel(r"Relative Root-Zone Moisture $S_{\mathrm{rel}}$")
 
     cbar = fig.colorbar(cf, cax=cax)
-    cbar.set_label("Effective ET Efficiency f_θ(S_rel, VPD)", fontsize=9.0)
+    cbar.set_label(r"Effective ET Efficiency $f_\theta(S_{\mathrm{rel}}, \mathrm{VPD})$", fontsize=9.0)
 
     # Panel (c-top): 101-Catchment Inversion Barcode Strip sorted by Aridity
     df_s = df.sort_values("aridity").reset_index(drop=True)
     strip = np.vstack([df_s["viol_unc_1e3"].values, df_s["viol_uncl2_1e3"].values, df_s["viol_dmeho_1e9"].values])
     im = ax_bar.imshow(strip, aspect="auto", cmap="Reds", vmin=0, vmax=100, interpolation="nearest")
     ax_bar.set_yticks([0, 1, 2])
-    ax_bar.set_yticklabels(["Unc (10⁻³)", "Unc_L2 (10⁻³)", "DMEHO"], fontsize=7.8)
+    ax_bar.set_yticklabels([r"Unc ($10^{-3}$)", r"Unc$_{\mathrm{L2}}$ ($10^{-3}$)", "DMEHO"], fontsize=7.8)
     ax_bar.set_xticks([0, 54, 79, 100])
     ax_bar.set_xticklabels(["AI=0.12", "0.50", "0.70", "0.92"], fontsize=7.6)
     ax_bar.set_title("(c) All-101 Catchment Inversion Barcode (Sorted by Aridity)", fontsize=9.6, pad=5)
@@ -243,16 +258,16 @@ def make_fig3_vectorfield_barcode_lollipop(df: pd.DataFrame, summary: dict, surf
     x = np.arange(len(regimes))
     offsets = [-0.24, -0.08, 0.08, 0.24]
     series = [
-        (u1e9,  "#F87171", "o", "Unc (10⁻⁹)"),
-        (u1e3,  PAL["unc"], "s", "Unc (10⁻³)"),
-        (l21e3, PAL["uncl2"], "^", "Unc_L2 (10⁻³)"),
+        (u1e9,  "#F87171", "o", r"Unc ($10^{-9}$)"),
+        (u1e3,  PAL["unc"], "s", r"Unc ($10^{-3}$)"),
+        (l21e3, PAL["uncl2"], "^", r"Unc$_{\mathrm{L2}}$ ($10^{-3}$)"),
         (dm,    PAL["dmeho"], "D", "DMEHO (0%)"),
     ]
     for off, (vals, col, mk, lbl) in zip(offsets, series):
         ax_lol.vlines(x + off, 0, vals, color=col, lw=2.2, alpha=0.8)
         ax_lol.scatter(x + off, vals, color=col, s=58, marker=mk, zorder=4, label=lbl, edgecolor="white", lw=0.6)
         for xi, v in zip(x + off, vals):
-            if lbl in ("Unc (10⁻³)", "Unc_L2 (10⁻³)", "DMEHO (0%)"):
+            if lbl in (r"Unc ($10^{-3}$)", r"Unc$_{\mathrm{L2}}$ ($10^{-3}$)", "DMEHO (0%)"):
                 ax_lol.text(xi, v + 3.2, f"{v:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=col)
 
     ax_lol.set_xticks(x)
@@ -295,9 +310,9 @@ def make_fig4_joint_marginal_mechanism(df_mech: pd.DataFrame):
     ax0.text(0.14, 0.06, "Soil-Moisture-Dominated Regime", fontsize=8.0, color="#0E6BA8", fontweight="bold")
     ax0.set_ylim(-0.02, 1.02)
     ax0.set_xlabel("Catchment Aridity Index (PET / P)")
-    ax0.set_ylabel("VPD Dominance Index D_VPD")
+    ax0.set_ylabel(r"VPD Dominance Index $D_{\mathrm{VPD}}$")
     ax0.set_title("(a) Atmospheric VPD vs. Soil Moisture Control", fontsize=9.8, loc="left", pad=8)
-    ax0.legend(frameon=False, loc="center right")
+    ax0.legend(frameon=True, facecolor="white", framealpha=0.90, edgecolor="none", loc="upper right")
     ax0.grid(alpha=0.22, ls="--")
 
     # Marginal KDE for Panel (a)
@@ -323,9 +338,10 @@ def make_fig4_joint_marginal_mechanism(df_mech: pd.DataFrame):
     z1 = np.polyfit(ai, y1, 1)
     ax1.plot(xs, np.polyval(z1, xs), color="#334155", lw=1.8, ls="-", label=f"Trend (slope = {z1[0]:+.2f})", zorder=4)
     ax1.set_xlabel("Catchment Aridity Index (PET / P)")
-    ax1.set_ylabel("Compound Curvature ∂²f / (∂S_rel ∂VPD)")
+    ax1.set_ylabel(r"Compound Curvature $\partial^2 f_\theta / (\partial S_{\mathrm{rel}}\,\partial \mathrm{VPD})$")
+    ax1.set_ylim(-0.08, 1.56)
     ax1.set_title("(b) Nonlinear Soil–VPD Interaction Curvature", fontsize=9.8, loc="left", pad=8)
-    ax1.legend(frameon=False, loc="lower left")
+    ax1.legend(frameon=True, facecolor="white", framealpha=0.90, edgecolor="none", loc="upper right")
     ax1.grid(alpha=0.22, ls="--")
 
     kde1 = gaussian_kde(y1)
@@ -381,7 +397,7 @@ def make_fig5_waterfall_and_forest(df: pd.DataFrame, summary: dict):
     ax0.set_xticks([0, 1, 2, 3.8, 4.8, 5.8])
     ax0.set_xticklabels(["Demand\n(+)", "VPD Supp.\n(−)", "Net ET\n(ΔET)", "Demand\n(+)", "VPD Supp.\n(−)", "Net ET\n(ΔET)"], fontsize=8.2)
     ax0.set_ylim(-1.0, 16.8)
-    ax0.set_ylabel("Offline Penman–Monteith ET Change (mm yr⁻¹)")
+    ax0.set_ylabel(r"Offline Penman–Monteith ET Change ($\mathrm{mm\,yr^{-1}}$)")
     ax0.set_title("(a) Waterfall Decomposition of Warm-Dry VPD Impact (n = 101)", pad=10)
     ax0.grid(axis="y", alpha=0.22, ls="--")
 
@@ -403,7 +419,7 @@ def make_fig5_waterfall_and_forest(df: pd.DataFrame, summary: dict):
         et_lo, et_hi = cf_dict["net_et"]["ci95"]
         ax1.plot([et_lo, et_hi], [y + 0.16, y + 0.16], color=PAL["demand"], lw=3.0, solid_capstyle="round", zorder=3)
         ax1.scatter([et_m], [y + 0.16], color=PAL["demand"], edgecolor="#1E293B", s=62, lw=0.8, zorder=4,
-                    label="Net ET ΔET_net (95% CI)" if y == 0 else None)
+                    label=r"Net ET $\Delta\mathrm{ET}_{\mathrm{net}}$ (95% CI)" if y == 0 else None)
         ax1.text(et_hi + 0.45, y + 0.16, f"+{et_m:.2f}", va="center", ha="left", fontsize=7.9, fontweight="bold", color=PAL["demand"])
 
         # Net Runoff (lower track -0.16)
@@ -411,13 +427,13 @@ def make_fig5_waterfall_and_forest(df: pd.DataFrame, summary: dict):
         q_lo, q_hi = cf_dict["net_q"]["ci95"]
         ax1.plot([q_lo, q_hi], [y - 0.16, y - 0.16], color=PAL["dmeho"], lw=3.0, solid_capstyle="round", zorder=3)
         ax1.scatter([q_m], [y - 0.16], color=PAL["dmeho"], edgecolor="#1E293B", s=62, lw=0.8, marker="s", zorder=4,
-                    label="Net Runoff ΔQ_net (95% CI)" if y == 0 else None)
+                    label=r"Net Runoff $\Delta Q_{\mathrm{net}}$ (95% CI)" if y == 0 else None)
         ax1.text(q_lo - 0.45, y - 0.16, f"{q_m:.2f}", va="center", ha="right", fontsize=7.9, fontweight="bold", color=PAL["dmeho"])
 
     ax1.set_yticks(y_idx)
     ax1.set_yticklabels([r[0] for r in rows_spec], fontsize=8.6)
     ax1.set_xlim(-11.2, 18.2)
-    ax1.set_xlabel("Mean Annual Flux Response & 95% Bootstrap CI (mm yr⁻¹)")
+    ax1.set_xlabel(r"Mean Annual Flux Response & 95% Bootstrap CI ($\mathrm{mm\,yr^{-1}}$)")
     ax1.set_title("(b) Forest Plot of Net Drought ET & Runoff Responses", pad=10)
     ax1.legend(frameon=False, loc="lower right", fontsize=8.0)
     ax1.grid(axis="x", alpha=0.22, ls="--")

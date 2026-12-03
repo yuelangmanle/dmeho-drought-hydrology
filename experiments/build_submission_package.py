@@ -844,16 +844,48 @@ def build_manuscript_docx():
 def build_supplementary_docx():
     doc = Document()
     set_inter_research_style(doc, double_space=False, restart_line_nums=False)
-    p = doc.add_paragraph()
-    r = p.add_run("Supplementary Material — Table S1: Complete 101-Catchment v5.1 Results (HY1986–HY2015, Equal 3-Seed Multi-Start)")
-    r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(12)
-    cols = ["gauge_id", "aridity", "regime", "kge_soil", "kge_jarvis", "kge_gru", "kge_unc", "kge_dmeho",
-            "et_wb_obs_yr", "et_jarvis_yr", "et_dmeho_yr", "viol_unc_1e3", "det_d_net", "det_j_net"]
-    headers = ["Gauge", "AI", "Regime", "Soil", "Jarvis", "GRU3", "Unc", "DMEHO", "ET_WB", "ET_Jrv", "ET_DM", "UncV1e-3%", "dET_DM", "dET_Jrv"]
+    dummy_re = re.compile(r"(?!)")
+
+    p_title = doc.add_paragraph()
+    p_title.paragraph_format.space_after = Pt(6)
+    populate_rich_paragraph(
+        p_title,
+        "**Supplementary Table S1.** Complete 101-Catchment Out-of-Distribution (OOD) Extreme Warm-Dry Drought "
+        "Benchmark Results across Near-Natural UK Benchmark Catchments (CAMELS-GB, HY1986–HY2015).",
+        dummy_re, {}, font_size=11, enable_xrefs=False
+    )
+
+    cols = [
+        "gauge_id", "aridity", "regime", "kge_soil", "kge_jarvis", "kge_gru", "kge_unc", "kge_dmeho",
+        "et_wb_obs_yr", "et_jarvis_yr", "et_dmeho_yr", "viol_unc_1e3", "det_d_net", "det_j_net"
+    ]
+    headers = [
+        "Gauge ID", "AI", "Regime", "KGE (Soil)", "KGE (Jarvis)", "KGE (GRU)", "KGE (Unc.)", "KGE (DMEHO)",
+        r"$\mathrm{ET}_{\mathrm{WB}}$", r"$\mathrm{ET}_{\mathrm{Jarvis}}$", r"$\mathrm{ET}_{\mathrm{DMEHO}}$",
+        r"Unc. Viol. ($10^{-3}$, %)", r"$\Delta\mathrm{ET}_{\mathrm{net}}$ (DMEHO)", r"$\Delta\mathrm{ET}_{\mathrm{net}}$ (Jarvis)"
+    ]
     with open(ROOT / "results" / "v3_101_comprehensive_results.csv", "r", encoding="utf-8") as f:
         rows = [[row[c] for c in cols] for row in csv.DictReader(f)]
-    dummy_re = re.compile(r"(?!)")
-    add_table_from_rows(doc, headers, rows, dummy_re, {}, font_size=6.8)
+    add_table_from_rows(doc, headers, rows, dummy_re, {}, font_size=6.6)
+
+    p_note = doc.add_paragraph()
+    p_note.paragraph_format.space_before = Pt(4)
+    p_note.paragraph_format.line_spacing = 1.2
+    populate_rich_paragraph(
+        p_note,
+        "**Column Definitions and Units:** Gauge ID: UK National River Flow Archive (NRFA) station identifier; "
+        "AI: long-term aridity index ($\overline{\mathrm{PET}}/\overline{P}$, dimensionless); "
+        "Regime: Humid ($\mathrm{AI} < 0.50$), Transitional ($0.50 \le \mathrm{AI} < 0.70$), or WaterLimited ($\mathrm{AI} \ge 0.70$); "
+        "KGE (Soil / Jarvis / GRU / Unc. / DMEHO): OOD daily Kling–Gupta Efficiency across the five warmest and driest hydrological years; "
+        "$\mathrm{ET}_{\mathrm{WB}}$, $\mathrm{ET}_{\mathrm{Jarvis}}$, $\mathrm{ET}_{\mathrm{DMEHO}}$: 5-year OOD mean annual water-balance "
+        "evapotranspiration ($\overline{P - Q_{\mathrm{obs}}}$) and simulated catchment ET ($\mathrm{mm\,yr^{-1}}$); "
+        "Unc. Viol. ($10^{-3}$, %): percentage of OOD daily states in UnconstrainedDiff violating eco-hydraulic monotonicity beyond a "
+        "$10^{-3}$ derivative threshold (DMEHO is $0.0\%$ in all 101 catchments); "
+        "$\Delta\mathrm{ET}_{\mathrm{net}}$ (DMEHO / Jarvis): net 5-year OOD annual ET response to elevated drought VPD under offline "
+        "FAO-56 Penman–Monteith perturbations ($\mathrm{mm\,yr^{-1}}$).",
+        dummy_re, {}, font_size=8.5, enable_xrefs=False
+    )
+
     out_path = PKG_DIR / "Supplementary_Material_Table_S1.docx"
     doc.save(out_path)
     print(f"Saved {out_path}")
@@ -864,38 +896,90 @@ def build_cover_letter_docx():
     set_inter_research_style(doc, double_space=False, restart_line_nums=False)
     dummy_re = re.compile(r"(?!)")
     for para in [
-        "1 December 2026",
-        "Prof. Mikhail Semenov & Prof. Nils Chr. Stenseth\nCo-Editors-in-Chief, Climate Research\nInter-Research Science Center",
+        "3 December 2026",
+        "Prof. Mikhail Semenov & Prof. Nils Chr. Stenseth\nCo-Editors-in-Chief, *Climate Research*\nInter-Research Science Center",
         "Dear Editors-in-Chief,",
         "Please consider our original Research Article entitled \"Structural Eco-Hydraulic Monotonicity Prevents Physical "
         "Inversion in Differentiable Drought Evapotranspiration and Runoff Modeling Across Great Britain\" for publication "
         "in *Climate Research*.",
-        "Evaluating the complete cohort of 101 near-natural UK Benchmark Network catchments from CAMELS-GB (HY1986–HY2015) "
-        "under extreme warm-dry out-of-distribution holdouts (mean anomalies $\\Delta T = +0.29\\,^\\circ\\mathrm{C}$, "
-        "$\\Delta \\mathrm{VPD} = +16.5\\%$, $\\Delta P = -18.5\\%$) and equal 3-seed multi-start exact-adjoint calibration, "
-        "this study demonstrates a critical methodological risk for climate-impact hydrology: unconstrained differentiable "
-        "neural–physics hybrids violate basic eco-hydraulic monotonicity on $71.7\\%$ of unseen drought states ($61.7\\%$ at "
-        "a non-trivial $10^{-3}$ derivative threshold), and 100-fold stronger L2 regularization fails to cure this inversion "
-        "($89.1\\%$ / $63.4\\%$) while degrading ET closure. Structurally enforcing monotonicity via DMEHO eliminates physical "
-        "inversion completely ($0.0\\%$ violation; mass-balance error $\\le 1.02 \\times 10^{-10}\\,\\mathrm{mm}$) and attains "
-        "the lowest OOD water-balance ET MAE in water-limited catchments ($23.67$ vs. $28.44\\,\\mathrm{mm\\,yr^{-1}}$ for "
-        "soil-only physics and $29.74\\,\\mathrm{mm\\,yr^{-1}}$ for unconstrained hybrids), while explicitly accounting for "
-        "storage-depletion and runoff-bias interactions. Side-by-side offline Penman–Monteith VPD sensitivity decompositions "
-        "inside both DMEHO and classical Jarvis physics confirm that aerodynamic demand amplification dominates over VPD-driven "
-        "ET suppression across temperate maritime Great Britain (net ET $+7.28$ to $+10.58\\,\\mathrm{mm\\,yr^{-1}}$; net drought "
-        "runoff $-3.40$ to $-6.50\\,\\mathrm{mm\\,yr^{-1}}$), while revealing substantial structural attribution uncertainty "
-        "($41.5\\%$ vs. $10.7\\%$ buffering) that motivates flux-tower constraints.",
-        "I confirm that this manuscript is original, has not been published previously, and is not under consideration by any "
-        "other journal. There are no competing financial or non-financial interests.",
+        "As climate warming intensifies atmospheric vapor pressure deficit (VPD), differentiable neural–physics hybrids are "
+        "increasingly used to project drought evapotranspiration (ET) and runoff. Across the complete cohort of 101 near-natural "
+        "UK Benchmark Network catchments in CAMELS-GB (HY1986–HY2015), our study delivers three climate-hydrology insights:",
+        "• **Hidden physical inversion in unconstrained hybrids:** Standard differentiable hybrids match monotone models in "
+        "out-of-distribution daily streamflow skill yet violate basic eco-hydraulic monotonicity on $71.7\%$ of unseen warm-dry "
+        "drought states—a failure that 100-fold stronger L2 regularization worsens ($89.1\%$) and that structural monotonicity "
+        "(DMEHO) eliminates completely ($0.0\%$).",
+        "• **Consistent climate-impact sign across Great Britain:** Under offline Penman–Monteith perturbations, both strictly "
+        "monotone models confirm that elevated drought VPD increases net drought ET ($+7.28$ to $+10.58\,\mathrm{mm\,yr^{-1}}$) "
+        "and depletes drought runoff ($-3.40$ to $-6.50\,\mathrm{mm\,yr^{-1}}$).",
+        "• **Structural attribution uncertainty requires direct ET constraints:** Flexible DMEHO and classical Jarvis diverge "
+        "fourfold in VPD suppression ($41.5\%$ vs. $10.7\%$), showing that structural monotonicity is a necessary guardrail "
+        "and pairing it with flux-tower ET data is essential for trustworthy drought projections.",
+        "Because this work bridges atmospheric warming, terrestrial eco-hydraulics, and UK drought water-resources impacts across "
+        "a national benchmark cohort, it aligns directly with *Climate Research*'s core readership in climate–hydrology interactions.",
+        "We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. "
+        "All co-authors (Zijie Deng, Jiyang Yu, and Zhenyu Liao) have approved the submission and declare no competing interests.",
         "Yours sincerely,\n\nZijie Deng (on behalf of all co-authors: Zijie Deng, Jiyang Yu, and Zhenyu Liao)\n"
         "Jiangxi Provincial Key Laboratory of Water Resources Allocation and Efficient Utilization\n"
         "Jiangxi University of Water Resources and Electric Power, Nanchang 330099, China\n"
         "E-mail: 3335196397vip@gmail.com | ORCID: 0009-0002-4824-9764",
     ]:
         p = doc.add_paragraph()
-        p.paragraph_format.space_after = Pt(8)
-        populate_rich_paragraph(p, para, dummy_re, {}, font_size=11.5, enable_xrefs=False)
+        p.paragraph_format.space_after = Pt(7)
+        populate_rich_paragraph(p, para, dummy_re, {}, font_size=11.0, enable_xrefs=False)
     out_path = PKG_DIR / "Cover_Letter_Climate_Research.docx"
+    doc.save(out_path)
+    print(f"Saved {out_path}")
+
+
+def build_suggested_referees_docx():
+    doc = Document()
+    set_inter_research_style(doc, double_space=False, restart_line_nums=False)
+    dummy_re = re.compile(r"(?!)")
+
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(8)
+    populate_rich_paragraph(
+        p,
+        "**Suggested International Referees** (Active Mid-Career Specialists in UK Drought Hydrology, Evapotranspiration, and Catchment Modeling)",
+        dummy_re, {}, font_size=11.5, enable_xrefs=False
+    )
+
+    headers = ["Name & Title", "Affiliation & Country", "Contact / ORCID", "Relevant Expertise"]
+    rows = [
+        [
+            "Dr. Sebastian Gnann\n(Lecturer / Akademischer Rat)",
+            "Chair of Hydrology, University of Freiburg, Germany",
+            "sebastian.gnann@hydrologie.uni-freiburg.de\nORCID: 0000-0002-9797-5204",
+            "Large-sample UK catchment hydrology, CAMELS-GB signatures, and hydrological model diagnostics."
+        ],
+        [
+            "Dr. Adriaan J. (Ryan) Teuling\n(Associate Professor)",
+            "Hydrology and Environmental Hydraulics, Wageningen University & Research, The Netherlands",
+            "ryan.teuling@wur.nl\nORCID: 0000-0003-4302-2835",
+            "Vapor pressure deficit dynamics, heatwave–drought evapotranspiration, and land–atmosphere interactions."
+        ],
+        [
+            "Dr. Lucy J. Barker\n(Senior Hydrological Analyst)",
+            "UK Centre for Ecology & Hydrology (UKCEH), Wallingford, UK",
+            "ceh.ac.uk (UKCEH staff directory)\nORCID: 0000-0002-2913-0664",
+            "Historic and recent UK hydrological droughts, drought characterization, and water-resources impacts."
+        ],
+        [
+            "Dr. Emma L. Robinson\n(Land-Surface Modeller)",
+            "UK Centre for Ecology & Hydrology (UKCEH), Wallingford, UK",
+            "ceh.ac.uk (UKCEH staff directory)",
+            "CHESS-met / CHESS-PE potential evapotranspiration datasets and UK hydro-climate land-surface modeling."
+        ],
+        [
+            "Dr. Doris E. Wendt\n(Research Fellow / Hydrologist)",
+            "School of Geographical Sciences, University of Bristol & British Geological Survey, UK",
+            "University of Bristol / BGS directory",
+            "UK groundwater droughts, Chalk aquifer dynamics, and CAMELS-GB large-sample hydrology."
+        ],
+    ]
+    add_table_from_rows(doc, headers, rows, dummy_re, {}, font_size=9.0)
+    out_path = PKG_DIR / "Suggested_Referees.docx"
     doc.save(out_path)
     print(f"Saved {out_path}")
 
@@ -904,4 +988,5 @@ if __name__ == "__main__":
     build_manuscript_docx()
     build_supplementary_docx()
     build_cover_letter_docx()
-    print("V5.0 OMML + CROSS-REFERENCE SUBMISSION PACKAGE BUILT SUCCESSFULLY.")
+    build_suggested_referees_docx()
+    print("V6.0 SUBMISSION-READY PACKAGE BUILT SUCCESSFULLY.")

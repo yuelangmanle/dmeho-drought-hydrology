@@ -160,9 +160,9 @@ def draw_fig1():
     ax.text(1.25, 4.45, "Effective VPD\nsuppression\n(−5.16 mm yr⁻¹)", ha="center", va="center",
             fontsize=10.0, fontweight="bold", color="#0F525E")
 
-    ax.text(1.85, 2.15, "Root zone (S_r)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="white", zorder=9)
-    ax.text(4.70, 1.38, "Fast runoff (S_f)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="white", zorder=9)
-    ax.text(4.25, 0.78, "Slow groundwater (S_g)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="#E0F2FE", zorder=9)
+    ax.text(1.85, 2.15, r"Root zone ($S_{\mathrm{r}}$)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="white", zorder=9)
+    ax.text(4.70, 1.38, r"Fast runoff ($S_{\mathrm{f}}$)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="white", zorder=9)
+    ax.text(4.25, 0.78, r"Slow groundwater ($S_{\mathrm{g}}$)", ha="center", va="center", fontsize=9.2, fontweight="bold", color="#E0F2FE", zorder=9)
     ax.text(5.0, -0.26, "Strictly Mass-Conserving 3-Store Catchment Core (|P − ET − Q − ΔS| ≤ 1.02×10⁻¹⁰ mm)",
             ha="center", va="bottom", fontsize=8.6, fontweight="bold", color="#334155")
 
@@ -178,7 +178,7 @@ def draw_fig1():
     frame_ax.plot([0.10, 0.90], [0.495, 0.495], color="#CBD5E1", lw=1.1, ls="--")
     frame_ax.text(0.50, 0.45, "Monotone DMEHO", ha="center", va="center", fontsize=11.5, fontweight="bold", color="#0F4C5C")
     frame_ax.text(0.76, 0.14, "0.0%\nInversion", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0D7A8A")
-    frame_ax.text(0.50, 0.05, "Sign-Constrained ∂f/∂S_rel ≥ 0, ∂f/∂VPD ≤ 0", ha="center", va="center",
+    frame_ax.text(0.50, 0.05, r"Sign-Constrained $\partial f/\partial S_{\mathrm{rel}} \geq 0$, $\partial f/\partial \mathrm{VPD} \leq 0$", ha="center", va="center",
                   fontsize=8.3, style="italic", color="#334155")
 
     # Top 3D Surface: Unconstrained Hybrid (non-monotone wavy saddle + red reversed arrows)
@@ -190,7 +190,7 @@ def draw_fig1():
     ax3d_top.plot_surface(X, Y, Z_unc, cmap="coolwarm", edgecolor="#475569", linewidth=0.35, alpha=0.88)
     ax3d_top.view_init(elev=28, azim=-52)
     ax3d_top.set_xticks([]); ax3d_top.set_yticks([]); ax3d_top.set_zticks([])
-    ax3d_top.set_xlabel("S_rel", fontsize=7.5, labelpad=-10)
+    ax3d_top.set_xlabel(r"$S_{\mathrm{rel}}$", fontsize=7.5, labelpad=-10)
     ax3d_top.set_ylabel("VPD", fontsize=7.5, labelpad=-10)
     ax3d_top.xaxis.pane.fill = False; ax3d_top.yaxis.pane.fill = False; ax3d_top.zaxis.pane.fill = False
     ax3d_top.xaxis.pane.set_edgecolor("none"); ax3d_top.yaxis.pane.set_edgecolor("none"); ax3d_top.zaxis.pane.set_edgecolor("none")
@@ -202,7 +202,7 @@ def draw_fig1():
     ax3d_bot.plot_surface(X, Y, Z_dm, cmap="YlGnBu", edgecolor="#0F4C5C", linewidth=0.35, alpha=0.90)
     ax3d_bot.view_init(elev=28, azim=-52)
     ax3d_bot.set_xticks([]); ax3d_bot.set_yticks([]); ax3d_bot.set_zticks([])
-    ax3d_bot.set_xlabel("S_rel", fontsize=7.5, labelpad=-10)
+    ax3d_bot.set_xlabel(r"$S_{\mathrm{rel}}$", fontsize=7.5, labelpad=-10)
     ax3d_bot.set_ylabel("VPD", fontsize=7.5, labelpad=-10)
     ax3d_bot.xaxis.pane.fill = False; ax3d_bot.yaxis.pane.fill = False; ax3d_bot.zaxis.pane.fill = False
     ax3d_bot.xaxis.pane.set_edgecolor("none"); ax3d_bot.yaxis.pane.set_edgecolor("none"); ax3d_bot.zaxis.pane.set_edgecolor("none")
