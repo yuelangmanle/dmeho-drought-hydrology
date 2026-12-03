@@ -611,7 +611,8 @@ def add_display_equation(doc: Document, raw_line: str):
     r_tab1.font.name = "Times New Roman"
     r_tab1.font.size = Pt(10.5)
 
-    p._p.append(latex_to_omath(inner, font_size_pt=10.5))
+    eq_pt = 9.5 if eq_num in ('1', '10') else 10.5
+    p._p.append(latex_to_omath(inner, font_size_pt=eq_pt))
 
     # Trailing tab -> right-aligned equation number (N)
     if eq_num:
@@ -872,7 +873,7 @@ def build_supplementary_docx():
         r"$\mathrm{ET}_{\mathrm{WB}}$", r"$\mathrm{ET}_{\mathrm{Jarvis}}$", r"$\mathrm{ET}_{\mathrm{DMEHO}}$",
         r"Unc. Viol. ($10^{-3}$, %)", r"$\Delta\mathrm{ET}_{\mathrm{net}}$ (DMEHO)", r"$\Delta\mathrm{ET}_{\mathrm{net}}$ (Jarvis)"
     ]
-    with open(ROOT / "results" / "v3_101_comprehensive_results.csv", "r", encoding="utf-8") as f:
+    with open(ROOT / "results" / "camels_gb_101_results.csv", "r", encoding="utf-8") as f:
         rows = [[row[c] for c in cols] for row in csv.DictReader(f)]
     add_table_from_rows(doc, headers, rows, dummy_re, {}, font_size=6.6)
 

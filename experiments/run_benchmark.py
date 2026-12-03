@@ -27,7 +27,7 @@ from dmeho.data import build_ood_warm_dry_split
 from dmeho.operator import MonotoneEcoHydraulicOperator
 from dmeho.physics import penman_monteith_dpet_dvpd, compute_water_balance_residual
 from dmeho.metrics import evaluate_predictions
-from run_101_ars_revision import (
+from calibration import (
     CAMELS_GB_DIR, _LIB, _DBL_P, _UCH_P,
     fit_param_multistart, doy_climatology, holm_bonferroni,
 )
@@ -313,7 +313,7 @@ def main():
             print(f"[{idx:3d}/{len(metas)}] {c.gauge_id:>6s} | GRU3:{ev_g['KGE']:.3f} DM:{ev_d['KGE']:.3f} | Viol(Unc/L2@1e-3): {viol_u_1e3:.0f}%/{viol_l_1e3:.0f}% | dET_stom(DM/Jrv): {det_d_stom:+.1f}/{det_j_stom:+.1f}", flush=True)
 
     out_dir = ROOT / "results"
-    with open(out_dir / "v3_101_comprehensive_results.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / "camels_gb_101_results.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
@@ -407,7 +407,7 @@ def main():
         "holm_bonferroni_et_2s_12": holm_bonferroni(et_pvals_2s),
         "runtime_sec": round(time.time() - t0, 1),
     }
-    with open(out_dir / "v3_101_comprehensive_summary.json", "w", encoding="utf-8") as f:
+    with open(out_dir / "camels_gb_101_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print("\n=== V3.0 COMPREHENSIVE AUDIT COMPLETE ===", flush=True)
     print(json.dumps(summary, indent=2), flush=True)

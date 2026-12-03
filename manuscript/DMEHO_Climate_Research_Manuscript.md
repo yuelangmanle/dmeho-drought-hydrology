@@ -51,7 +51,7 @@ To isolate climate–hydrology coupling from reservoir regulation, urbanization,
 
 Daily catchment VPD ($\mathrm{kPa}$) is derived from basin-averaged temperature $T$, specific humidity $q_{\mathrm{kg}} = 10^{-3}q$, and elevation-adjusted barometric pressure $P_{\mathrm{atm}}(z) = 101.325\,(1 - 2.25577 \times 10^{-5} z)^{5.25588}$ following FAO-56 (Allen et al. 1998) as expressed in Equation 1:
 
-$$e_s(T) = 0.6108 \exp\!\left(\frac{17.27\,T}{T + 237.3}\right), \qquad e_a = \frac{q_{\mathrm{kg}}\,P_{\mathrm{atm}}(z)}{0.622 + 0.378\,q_{\mathrm{kg}}}, \qquad \mathrm{VPD} = \max\bigl(0,\, e_s(T) - e_a\bigr). \tag{1}$$
+$$e_s(T) = 0.6108 \exp\!\left(\frac{17.27\,T}{T + 237.3}\right), \quad e_a = \frac{q_{\mathrm{kg}}\,P_{\mathrm{atm}}(z)}{0.622 + 0.378\,q_{\mathrm{kg}}}, \quad \mathrm{VPD} = \max\bigl(0,\, e_s(T) - e_a\bigr). \tag{1}$$
 
 ### 2.2 Out-of-Distribution (OOD) Extreme Warm-Dry Holdout Protocol
 
@@ -81,7 +81,7 @@ Exact multi-decadal mass conservation holds algebraically across Equations 3–7
 
 $$h_k = \tanh\!\bigl(w_{S,k}\, S_{\mathrm{rel}} + w_{V,k}\, \mathrm{VPD} + b_{1,k}\bigr), \qquad f_\theta(S_{\mathrm{rel}}, \mathrm{VPD}) = \sigma\!\left(\sum_{k=1}^{H} w_{2,k}\, h_k + b_2\right), \tag{8}$$
 
-$$w_{S,k} = \mathrm{softplus}(a_{S,k}) > 0, \qquad w_{V,k} = -\mathrm{softplus}(a_{V,k}) < 0, \qquad w_{2,k} = \mathrm{softplus}(c_{2,k}) > 0. \tag{9}$$
+$$w_{S,k} = \mathrm{softplus}(a_{S,k}) > 0, \quad w_{V,k} = -\mathrm{softplus}(a_{V,k}) < 0, \quad w_{2,k} = \mathrm{softplus}(c_{2,k}) > 0. \tag{9}$$
 
 By the chain rule applied to Equations 8 and 9, $\partial f_\theta / \partial S_{\mathrm{rel}} \ge 0$ and $\partial f_\theta / \partial \mathrm{VPD} \le 0$ hold everywhere in state space by design. Differentiating $f_\theta$ yields closed-form analytical diagnostics: the standardized VPD Dominance Index $D_{\mathrm{VPD}} = \left|\frac{\partial f}{\partial \mathrm{VPD}}\right|\sigma_{\mathrm{VPD}} / \left(\left|\frac{\partial f}{\partial \mathrm{VPD}}\right|\sigma_{\mathrm{VPD}} + \left|\frac{\partial f}{\partial S_{\mathrm{rel}}}\right|\sigma_{S_{\mathrm{rel}}}\right)$, and the second-order compound interaction curvature $\partial^2 f_\theta / (\partial S_{\mathrm{rel}}\,\partial \mathrm{VPD})$.
 
@@ -102,7 +102,7 @@ Evaluation follows a unified four-part diagnostic protocol:
 - **Water-balance ET and storage accounting**: Simulated 5-year OOD mean annual $\mathrm{ET}_{\mathrm{sim}}$ (annualized as daily mean $\times 365.25$) is evaluated against observed $\mathrm{ET}_{\mathrm{WB}} = \overline{P - Q_{\mathrm{obs}}}$ via MAE and signed Mean Bias ($\mathrm{ET}_{\mathrm{sim}} - \mathrm{ET}_{\mathrm{WB}}$), paired with each model's simulated annual storage change $\Delta S_{\mathrm{sim}}$ across the five OOD hydrological years (Milly 1994).
 - **Offline Penman–Monteith aerodynamic-forcing sensitivity**: Because VPD enters the aerodynamic term of Penman–Monteith PET (Monteith 1965, Allen et al. 1998), restoring OOD VPD to training-period day-of-year climatology ($\mathrm{VPD}_{\mathrm{clim},t}$) while holding $R_n$, $u_2$, $T_t$, and $\Delta(T_t)$ fixed at observed daily values adjusts PET via the first-order FAO-56 aerodynamic sensitivity kernel in Equation 10 (where psychrometric constant $\gamma(z)$ and $\Delta(T_t)$ follow Allen et al. 1998 from $P_{\mathrm{atm}}(z)$ and $T_t$, noting minor possible resistance differences relative to CHESS-met PET; Robinson et al. 2017):
 
-$$\frac{\partial \mathrm{PET}_{\mathrm{PM},t}}{\partial \mathrm{VPD}} = \frac{\gamma(z)\,\frac{900}{T_t + 273}\,u_{2,t}}{\Delta(T_t) + \gamma(z)(1 + 0.34\,u_{2,t})}, \qquad \mathrm{PET}_{\mathrm{adj},t} = \max\!\left(0,\; \mathrm{PET}_t + \frac{\partial \mathrm{PET}_{\mathrm{PM},t}}{\partial \mathrm{VPD}}\bigl(\mathrm{VPD}_{\mathrm{clim},t} - \mathrm{VPD}_t\bigr)\right). \tag{10}$$
+$$\frac{\partial \mathrm{PET}_{\mathrm{PM},t}}{\partial \mathrm{VPD}} = \frac{\gamma(z)\,\frac{900}{T_t + 273}\,u_{2,t}}{\Delta(T_t) + \gamma(z)(1 + 0.34\,u_{2,t})}, \quad \mathrm{PET}_{\mathrm{adj},t} = \max\!\left(0,\; \mathrm{PET}_t + \frac{\partial \mathrm{PET}_{\mathrm{PM},t}}{\partial \mathrm{VPD}}\bigl(\mathrm{VPD}_{\mathrm{clim},t} - \mathrm{VPD}_t\bigr)\right). \tag{10}$$
 
 Running three simulations (factual: $\mathrm{PET}_t, \mathrm{VPD}_t$; decoupled: $\mathrm{PET}_t, \mathrm{VPD}_{\mathrm{clim},t}$; adjusted: $\mathrm{PET}_{\mathrm{adj},t}, \mathrm{VPD}_{\mathrm{clim},t}$) inside both fitted DMEHO and Jarvis kernels decomposes the 5-year mean annual offline VPD impact into aerodynamic demand amplification ($\Delta \mathrm{ET}_{\mathrm{demand}} = \mathrm{ET}_{\mathrm{decoupled}} - \mathrm{ET}_{\mathrm{adjusted}}$), effective VPD suppression ($\Delta \mathrm{ET}_{\mathrm{supp}} = \mathrm{ET}_{\mathrm{factual}} - \mathrm{ET}_{\mathrm{decoupled}}$, incorporating dynamic soil-moisture feedbacks), and net VPD impact ($\Delta \mathrm{ET}_{\mathrm{net}} = \Delta \mathrm{ET}_{\mathrm{demand}} + \Delta \mathrm{ET}_{\mathrm{supp}}$). Cross-catchment uncertainty is quantified via median, IQR, and 2,000-replicate 95% bootstrap confidence intervals (Efron & Tibshirani 1993).
 

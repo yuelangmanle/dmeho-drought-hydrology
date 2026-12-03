@@ -431,9 +431,9 @@ def make_fig5_waterfall_and_forest(df: pd.DataFrame, summary: dict):
 
 
 def main():
-    df_v3 = pd.read_csv(RES_DIR / "v3_101_comprehensive_results.csv")
+    df_v3 = pd.read_csv(RES_DIR / "camels_gb_101_results.csv")
     df_mech = pd.read_csv(RES_DIR / "full_101_benchmark_results.csv")
-    with open(RES_DIR / "v3_101_comprehensive_summary.json", "r", encoding="utf-8") as f:
+    with open(RES_DIR / "camels_gb_101_summary.json", "r", encoding="utf-8") as f:
         summary = json.load(f)
     make_fig2_spatial_raincloud_dumbbell(df_v3, summary)
     make_fig3_vectorfield_barcode_lollipop(df_v3, summary, RES_DIR / "representative_surfaces_101.npz")

@@ -24,8 +24,8 @@ The benchmark compares six models under identical 3-seed multi-start L-BFGS-B op
 │   ├── baselines.py                 # ClassicSoil, Jarvis, and GRU baseline wrappers
 │   └── metrics.py                   # KGE, NSE, MAE, and water-balance diagnostics
 ├── experiments/
-│   ├── run_v3_comprehensive_audit.py # Full 101-catchment benchmark & statistical tests
-│   ├── run_101_ars_revision.py       # Shared multi-start calibration & summary helpers
+│   ├── run_benchmark.py # Full 101-catchment benchmark & statistical tests
+│   ├── calibration.py       # Shared multi-start calibration & summary helpers
 │   ├── generate_fig1_vector.py       # Vector conceptual schematic (Figure 1)
 │   ├── generate_figures.py           # Benchmark and attribution figures (Figures 2-5)
 │   └── build_submission_package.py   # Manuscript & supplementary .docx builder
@@ -63,12 +63,16 @@ Download the open-access CAMELS-GB dataset from the UK Centre for Ecology & Hydr
 pytest tests/
 
 # Run the 101-catchment OOD benchmark and statistical summary
-python experiments/run_v3_comprehensive_audit.py
+python experiments/run_benchmark.py
 
 # Generate Figures 1-5
 python experiments/generate_fig1_vector.py
 python experiments/generate_figures.py
 ```
+
+## License
+
+This project is released under the MIT License (see `LICENSE`).
 
 ## Contact
 
