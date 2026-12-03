@@ -84,24 +84,12 @@ def make_fig2_spatial_raincloud_dumbbell(df: pd.DataFrame, summary: dict):
     ax0 = fig.add_subplot(gs[0, 0])
     ax0.set_facecolor("#F4F8FB")
     # Approximate clean GB coastline outline for spatial context
-    # Detailed ~70-vertex Great Britain mainland coastline (Land's End -> South Coast -> East Anglia -> Scotland -> Wales)
-    gb_lon = [
-        -5.71, -5.20, -4.75, -4.15, -3.55, -3.10, -2.45, -1.95, -1.30, -0.80, -0.15,  0.30,  0.95,  1.42,  1.38,
-         0.85,  1.15,  1.72,  1.65,  1.15,  0.50,  0.15,  0.32,  0.10, -0.15, -0.55, -1.10, -1.40, -1.55, -1.80,
-        -2.10, -2.60, -3.10, -2.65, -2.10, -1.78, -2.05, -2.65, -3.45, -4.05, -3.70, -3.10, -3.08, -3.50, -4.20,
-        -4.95, -5.15, -5.35, -5.85, -5.75, -5.35, -5.65, -5.55, -5.15, -4.85, -4.65, -4.95, -5.10, -4.80, -4.30,
-        -3.55, -3.50, -3.20, -3.05, -3.35, -4.05, -4.65, -4.35, -4.10, -4.85, -5.30, -5.05, -4.20, -3.55, -3.10,
-        -3.65, -4.25, -4.60, -5.20, -5.71
-    ]
-    gb_lat = [
-        50.07, 49.96, 50.25, 50.36, 50.55, 50.68, 50.52, 50.68, 50.78, 50.76, 50.82, 50.77, 51.07, 51.14, 51.38,
-        51.48, 51.78, 52.48, 52.78, 52.96, 52.95, 52.82, 53.15, 53.55, 53.75, 54.10, 54.55, 54.85, 55.25, 55.65,
-        55.90, 56.02, 56.00, 56.25, 56.65, 57.50, 57.70, 57.68, 57.62, 57.55, 57.85, 58.35, 58.65, 58.60, 58.55,
-        58.60, 58.35, 57.90, 57.55, 57.05, 56.55, 56.10, 55.45, 55.65, 55.35, 54.85, 54.65, 54.88, 54.62, 54.85,
-        54.95, 54.55, 54.15, 53.75, 53.38, 53.30, 53.25, 52.85, 52.45, 52.08, 51.85, 51.62, 51.65, 51.45, 51.35,
-        51.22, 51.18, 50.80, 50.30, 50.07
-    ]
-    ax0.fill(gb_lon, gb_lat, color="#EAEFF2", edgecolor="#94A3B8", lw=0.9, zorder=1)
+    # Official Natural Earth 1:50m United Kingdom coastline polygons
+    uk_coast = json.loads((ROOT / "data" / "uk_coastline_ne50m.json").read_text(encoding="utf-8"))
+    for ring in uk_coast:
+        xs_c = [pt[0] for pt in ring]
+        ys_c = [pt[1] for pt in ring]
+        ax0.fill(xs_c, ys_c, color="#EAEFF2", edgecolor="#64748B", lw=0.75, zorder=1)
 
     sc = ax0.scatter(
         dfm["gauge_lon"], dfm["gauge_lat"],
